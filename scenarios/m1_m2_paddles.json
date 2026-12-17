@@ -1,0 +1,353 @@
+{
+  "schema": "easysmx-x15-scenario/1",
+  "name": "m1_m2_paddles",
+  "description": "M1 -> dpad_left -> Vol, then M2 -> dpad_right -> Play, on Deck 1 and again on Deck 2 after an RB mirror. The paddle press and the logical dpad press are both on the wire.",
+  "controller": "EasySMX-X15",
+  "sock": "/tmp/easysmx-x15-sim.sock",
+  "mapper": "Spatial Console v3.3",
+  "steps": [
+    {
+      "id": "001_reset",
+      "delay_ms": 0,
+      "cmd": "reset",
+      "args": {},
+      "expected_notes": "Clear buttons, axes, and the fault flag so this run starts from a known pad."
+    },
+    {
+      "id": "002_mode",
+      "delay_ms": 20,
+      "cmd": "mode",
+      "args": {
+        "mode": "dongle_24g"
+      },
+      "expected_notes": "Select dongle_24g, the 2.4 GHz receiver 1a34:f517."
+    },
+    {
+      "id": "003_layout",
+      "delay_ms": 20,
+      "cmd": "layout",
+      "args": {
+        "layout": "pc_xinput"
+      },
+      "expected_notes": "PC XInput face map: A bottom, B right, X left, Y top."
+    },
+    {
+      "id": "004_fault_none",
+      "delay_ms": 20,
+      "cmd": "fault",
+      "args": {
+        "type": "none"
+      },
+      "expected_notes": "Clear any injected fault."
+    },
+    {
+      "id": "005_remap",
+      "delay_ms": 20,
+      "cmd": "remap",
+      "args": {
+        "m1": "dpad_left",
+        "m2": "dpad_right"
+      },
+      "expected_notes": "Paddle remap for this rig: M1 targets dpad_left, M2 targets dpad_right."
+    },
+    {
+      "id": "006_state_pose",
+      "delay_ms": 20,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "Pose readback. Remap is M1 -> dpad_left and M2 -> dpad_right. Cursor on the Crossfader, Deck 1 active."
+    },
+    {
+      "id": "007_m1_d1",
+      "delay_ms": 25,
+      "cmd": "press",
+      "args": {
+        "button": "m1",
+        "ms": 80
+      },
+      "expected_notes": "Physical paddle M1 pulses. Its remap target is dpad_left."
+    },
+    {
+      "id": "008_vol_d1",
+      "delay_ms": 100,
+      "cmd": "press",
+      "args": {
+        "button": "dpad_left",
+        "ms": 80
+      },
+      "expected_notes": "Logical dpad_left zone-jumps to Vol D1."
+    },
+    {
+      "id": "009_vol_nudge",
+      "delay_ms": 100,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Vol D1 moves down from 100, confirming the zone jump landed on the volume knob. Right stick down (ry +1, vertical knobs decrease) for 140 ms, about 22 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "010_vol_nudge_center",
+      "delay_ms": 140,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "011_m2_d1",
+      "delay_ms": 25,
+      "cmd": "press",
+      "args": {
+        "button": "m2",
+        "ms": 80
+      },
+      "expected_notes": "Physical paddle M2 pulses. Its remap target is dpad_right."
+    },
+    {
+      "id": "012_play_d1_jump",
+      "delay_ms": 100,
+      "cmd": "press",
+      "args": {
+        "button": "dpad_right",
+        "ms": 80
+      },
+      "expected_notes": "Logical dpad_right zone-jumps to Play D1."
+    },
+    {
+      "id": "013_play_d1",
+      "delay_ms": 100,
+      "cmd": "press",
+      "args": {
+        "button": "a",
+        "ms": 80
+      },
+      "expected_notes": "A toggles Play D1, note 36 on Deck 1."
+    },
+    {
+      "id": "014_mirror_play",
+      "delay_ms": 100,
+      "cmd": "press",
+      "args": {
+        "button": "rb",
+        "ms": 70
+      },
+      "expected_notes": "RB tap on Play D1. The release mirrors to Play D2 and Deck 2 becomes active."
+    },
+    {
+      "id": "015_m1_d2",
+      "delay_ms": 90,
+      "cmd": "press",
+      "args": {
+        "button": "m1",
+        "ms": 80
+      },
+      "expected_notes": "M1 pulses again. dpad_left now targets the active deck."
+    },
+    {
+      "id": "016_vol_d2",
+      "delay_ms": 100,
+      "cmd": "press",
+      "args": {
+        "button": "dpad_left",
+        "ms": 80
+      },
+      "expected_notes": "dpad_left zone-jumps to Vol D2."
+    },
+    {
+      "id": "017_vol_d2_nudge",
+      "delay_ms": 100,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Vol D2 moves down from 100. Right stick down (ry +1, vertical knobs decrease) for 120 ms, about 19 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "018_vol_d2_nudge_center",
+      "delay_ms": 120,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "019_m2_d2",
+      "delay_ms": 25,
+      "cmd": "press",
+      "args": {
+        "button": "m2",
+        "ms": 80
+      },
+      "expected_notes": "M2 pulses for Deck 2. Target remains dpad_right."
+    },
+    {
+      "id": "020_play_d2_jump",
+      "delay_ms": 100,
+      "cmd": "press",
+      "args": {
+        "button": "dpad_right",
+        "ms": 80
+      },
+      "expected_notes": "dpad_right zone-jumps to Play D2."
+    },
+    {
+      "id": "021_play_d2",
+      "delay_ms": 100,
+      "cmd": "press",
+      "args": {
+        "button": "a",
+        "ms": 80
+      },
+      "expected_notes": "A toggles Play D2, note 36 on Deck 2."
+    },
+    {
+      "id": "022_park",
+      "delay_ms": 100,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Park every button and both sticks. Triggers rest at 0."
+    },
+    {
+      "id": "023_state_end",
+      "delay_ms": 20,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "Read the pad back after the run."
+    }
+  ]
+}

@@ -1,0 +1,4086 @@
+{
+  "schema": "easysmx-x15-scenario/1",
+  "name": "stress_1000hz_fuzz",
+  "description": "Rapid Hall-stick sweeps, trigger saw, face chords, and LB+RB+R3 at a 1000 Hz cadence. Every step waits delay_ms 1. Sign changes past 0.60 are fresh nav edges.",
+  "controller": "EasySMX-X15",
+  "sock": "/tmp/easysmx-x15-sim.sock",
+  "mapper": "Spatial Console v3.3",
+  "steps": [
+    {
+      "id": "001_reset",
+      "delay_ms": 1,
+      "cmd": "reset",
+      "args": {},
+      "expected_notes": "1000 Hz frame. Reset the pad, then the fuzz owns the wire."
+    },
+    {
+      "id": "002_mode",
+      "delay_ms": 1,
+      "cmd": "mode",
+      "args": {
+        "mode": "dongle_24g"
+      },
+      "expected_notes": "1000 Hz frame. Mode dongle_24g."
+    },
+    {
+      "id": "003_layout",
+      "delay_ms": 1,
+      "cmd": "layout",
+      "args": {
+        "layout": "pc_xinput"
+      },
+      "expected_notes": "1000 Hz frame. Layout pc_xinput."
+    },
+    {
+      "id": "004_fault",
+      "delay_ms": 1,
+      "cmd": "fault",
+      "args": {
+        "type": "none"
+      },
+      "expected_notes": "1000 Hz frame. Fault none for the sweep."
+    },
+    {
+      "id": "005_remap",
+      "delay_ms": 1,
+      "cmd": "remap",
+      "args": {
+        "m1": "dpad_left",
+        "m2": "dpad_right"
+      },
+      "expected_notes": "1000 Hz frame. Paddle remap parked on the dpad."
+    },
+    {
+      "id": "006_rev_00",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "007_rev_01",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "008_rev_02",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "009_rev_03",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "010_rev_04",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "011_rev_05",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "012_rev_06",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "013_rev_07",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "014_rev_08",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "015_rev_09",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "016_rev_10",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "017_rev_11",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "018_rev_12",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "019_rev_13",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "020_rev_14",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "021_rev_15",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "022_rev_16",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "023_rev_17",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "024_rev_18",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "025_rev_19",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "026_rev_20",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "027_rev_21",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "028_rev_22",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "029_rev_23",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz left-stick reversal. lx is past the 0.60 nav threshold, so each sign change is a fresh graph edge. The 380 ms repeat never starts at this cadence."
+    },
+    {
+      "id": "030_circle_00",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": -1.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "031_circle_01",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.995,
+          "ly": 0.098,
+          "rx": -0.995,
+          "ry": -0.098,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "032_circle_02",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.981,
+          "ly": 0.195,
+          "rx": -0.981,
+          "ry": -0.195,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "033_circle_03",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.957,
+          "ly": 0.29,
+          "rx": -0.957,
+          "ry": -0.29,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "034_circle_04",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.924,
+          "ly": 0.383,
+          "rx": -0.924,
+          "ry": -0.383,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "035_circle_05",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.882,
+          "ly": 0.471,
+          "rx": -0.882,
+          "ry": -0.471,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "036_circle_06",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.831,
+          "ly": 0.556,
+          "rx": -0.831,
+          "ry": -0.556,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "037_circle_07",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.773,
+          "ly": 0.634,
+          "rx": -0.773,
+          "ry": -0.634,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "038_circle_08",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.707,
+          "ly": 0.707,
+          "rx": -0.707,
+          "ry": -0.707,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "039_circle_09",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.634,
+          "ly": 0.773,
+          "rx": -0.634,
+          "ry": -0.773,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "040_circle_10",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.556,
+          "ly": 0.831,
+          "rx": -0.556,
+          "ry": -0.831,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "041_circle_11",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.471,
+          "ly": 0.882,
+          "rx": -0.471,
+          "ry": -0.882,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "042_circle_12",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.383,
+          "ly": 0.924,
+          "rx": -0.383,
+          "ry": -0.924,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "043_circle_13",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.29,
+          "ly": 0.957,
+          "rx": -0.29,
+          "ry": -0.957,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "044_circle_14",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.195,
+          "ly": 0.981,
+          "rx": -0.195,
+          "ry": -0.981,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "045_circle_15",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.098,
+          "ly": 0.995,
+          "rx": -0.098,
+          "ry": -0.995,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "046_circle_16",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 1.0,
+          "rx": -0.0,
+          "ry": -1.0,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "047_circle_17",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.098,
+          "ly": 0.995,
+          "rx": 0.098,
+          "ry": -0.995,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "048_circle_18",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.195,
+          "ly": 0.981,
+          "rx": 0.195,
+          "ry": -0.981,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "049_circle_19",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.29,
+          "ly": 0.957,
+          "rx": 0.29,
+          "ry": -0.957,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "050_circle_20",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.383,
+          "ly": 0.924,
+          "rx": 0.383,
+          "ry": -0.924,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "051_circle_21",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.471,
+          "ly": 0.882,
+          "rx": 0.471,
+          "ry": -0.882,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "052_circle_22",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.556,
+          "ly": 0.831,
+          "rx": 0.556,
+          "ry": -0.831,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "053_circle_23",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.634,
+          "ly": 0.773,
+          "rx": 0.634,
+          "ry": -0.773,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "054_circle_24",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.707,
+          "ly": 0.707,
+          "rx": 0.707,
+          "ry": -0.707,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "055_circle_25",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.773,
+          "ly": 0.634,
+          "rx": 0.773,
+          "ry": -0.634,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "056_circle_26",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.831,
+          "ly": 0.556,
+          "rx": 0.831,
+          "ry": -0.556,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "057_circle_27",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.882,
+          "ly": 0.471,
+          "rx": 0.882,
+          "ry": -0.471,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "058_circle_28",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.924,
+          "ly": 0.383,
+          "rx": 0.924,
+          "ry": -0.383,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "059_circle_29",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.957,
+          "ly": 0.29,
+          "rx": 0.957,
+          "ry": -0.29,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "060_circle_30",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.981,
+          "ly": 0.195,
+          "rx": 0.981,
+          "ry": -0.195,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "061_circle_31",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.995,
+          "ly": 0.098,
+          "rx": 0.995,
+          "ry": -0.098,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "062_circle_32",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 1.0,
+          "ry": -0.0,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "063_circle_33",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.995,
+          "ly": -0.098,
+          "rx": 0.995,
+          "ry": 0.098,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "064_circle_34",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.981,
+          "ly": -0.195,
+          "rx": 0.981,
+          "ry": 0.195,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "065_circle_35",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.957,
+          "ly": -0.29,
+          "rx": 0.957,
+          "ry": 0.29,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "066_circle_36",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.924,
+          "ly": -0.383,
+          "rx": 0.924,
+          "ry": 0.383,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "067_circle_37",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.882,
+          "ly": -0.471,
+          "rx": 0.882,
+          "ry": 0.471,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "068_circle_38",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.831,
+          "ly": -0.556,
+          "rx": 0.831,
+          "ry": 0.556,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "069_circle_39",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.773,
+          "ly": -0.634,
+          "rx": 0.773,
+          "ry": 0.634,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "070_circle_40",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.707,
+          "ly": -0.707,
+          "rx": 0.707,
+          "ry": 0.707,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "071_circle_41",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.634,
+          "ly": -0.773,
+          "rx": 0.634,
+          "ry": 0.773,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "072_circle_42",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.556,
+          "ly": -0.831,
+          "rx": 0.556,
+          "ry": 0.831,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "073_circle_43",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.471,
+          "ly": -0.882,
+          "rx": 0.471,
+          "ry": 0.882,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "074_circle_44",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.383,
+          "ly": -0.924,
+          "rx": 0.383,
+          "ry": 0.924,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "075_circle_45",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.29,
+          "ly": -0.957,
+          "rx": 0.29,
+          "ry": 0.957,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "076_circle_46",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.195,
+          "ly": -0.981,
+          "rx": 0.195,
+          "ry": 0.981,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "077_circle_47",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.098,
+          "ly": -0.995,
+          "rx": 0.098,
+          "ry": 0.995,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "078_circle_48",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -0.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 1.0,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "079_circle_49",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.098,
+          "ly": -0.995,
+          "rx": -0.098,
+          "ry": 0.995,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "080_circle_50",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.195,
+          "ly": -0.981,
+          "rx": -0.195,
+          "ry": 0.981,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "081_circle_51",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.29,
+          "ly": -0.957,
+          "rx": -0.29,
+          "ry": 0.957,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "082_circle_52",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.383,
+          "ly": -0.924,
+          "rx": -0.383,
+          "ry": 0.924,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "083_circle_53",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.471,
+          "ly": -0.882,
+          "rx": -0.471,
+          "ry": 0.882,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "084_circle_54",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.556,
+          "ly": -0.831,
+          "rx": -0.556,
+          "ry": 0.831,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "085_circle_55",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.634,
+          "ly": -0.773,
+          "rx": -0.634,
+          "ry": 0.773,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "086_circle_56",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.707,
+          "ly": -0.707,
+          "rx": -0.707,
+          "ry": 0.707,
+          "lt": 0.0,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "087_circle_57",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.773,
+          "ly": -0.634,
+          "rx": -0.773,
+          "ry": 0.634,
+          "lt": 0.143,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "088_circle_58",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.831,
+          "ly": -0.556,
+          "rx": -0.831,
+          "ry": 0.556,
+          "lt": 0.286,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "089_circle_59",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.882,
+          "ly": -0.471,
+          "rx": -0.882,
+          "ry": 0.471,
+          "lt": 0.429,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "090_circle_60",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.924,
+          "ly": -0.383,
+          "rx": -0.924,
+          "ry": 0.383,
+          "lt": 0.571,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "091_circle_61",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.957,
+          "ly": -0.29,
+          "rx": -0.957,
+          "ry": 0.29,
+          "lt": 0.714,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "092_circle_62",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.981,
+          "ly": -0.195,
+          "rx": -0.981,
+          "ry": 0.195,
+          "lt": 0.857,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "093_circle_63",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.995,
+          "ly": -0.098,
+          "rx": -0.995,
+          "ry": 0.098,
+          "lt": 1.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz circle sweep. Left and right Hall sticks orbit opposite each other, both axes inside [-1, 1]."
+    },
+    {
+      "id": "094_trig_00",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "095_trig_01",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.143,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "096_trig_02",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.286,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "097_trig_03",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.429,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "098_trig_04",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.571,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "099_trig_05",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.714,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "100_trig_06",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.857,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "101_trig_07",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 1.0,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "102_trig_08",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.429
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "103_trig_09",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.143,
+          "rt": 0.571
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "104_trig_10",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.286,
+          "rt": 0.714
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "105_trig_11",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.429,
+          "rt": 0.857
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "106_trig_12",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.571,
+          "rt": 1.0
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "107_trig_13",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.714,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "108_trig_14",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.857,
+          "rt": 0.143
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "109_trig_15",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 1.0,
+          "rt": 0.286
+        }
+      },
+      "expected_notes": "1000 Hz trigger saw. LT and RT step across 0..1 while the sticks flick."
+    },
+    {
+      "id": "110_chord_arm_0",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 1,
+          "rb": 1,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz chord arm. LB and RB are down together, R3 is up."
+    },
+    {
+      "id": "111_chord_fire_0",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 1,
+          "rb": 1,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 1,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz chord frame. LB+RB+R3 is down together, which is the ultimate active-deck reset on the rising edge. Mirror jumps stay suppressed."
+    },
+    {
+      "id": "112_chord_up_0",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz chord release. LB, RB, and R3 come up in the same frame."
+    },
+    {
+      "id": "113_face_0",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 1,
+          "b": 1,
+          "x": 1,
+          "y": 1,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz face chord. A B X Y are down together for a single 1 ms frame."
+    },
+    {
+      "id": "114_face_up_0",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz face release. A B X Y are up."
+    },
+    {
+      "id": "115_chord_arm_1",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 1,
+          "rb": 1,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz chord arm. LB and RB are down together, R3 is up."
+    },
+    {
+      "id": "116_chord_fire_1",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 1,
+          "rb": 1,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 1,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz chord frame. LB+RB+R3 is down together, which is the ultimate active-deck reset on the rising edge. Mirror jumps stay suppressed."
+    },
+    {
+      "id": "117_chord_up_1",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz chord release. LB, RB, and R3 come up in the same frame."
+    },
+    {
+      "id": "118_face_1",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 1,
+          "b": 1,
+          "x": 1,
+          "y": 1,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz face chord. A B X Y are down together for a single 1 ms frame."
+    },
+    {
+      "id": "119_face_up_1",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz face release. A B X Y are up."
+    },
+    {
+      "id": "120_park",
+      "delay_ms": 1,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "1000 Hz park. Every button is up and every axis is centered."
+    },
+    {
+      "id": "121_state",
+      "delay_ms": 1,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "1000 Hz closing state read."
+    }
+  ]
+}

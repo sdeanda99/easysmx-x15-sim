@@ -1,0 +1,737 @@
+{
+  "harness": "x15-closed-loop",
+  "generated_at": "2026-12-17T01:49:25Z",
+  "iterations": 1,
+  "ok": true,
+  "score": {
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "total": 27,
+    "percent": 100.0,
+    "ok": true
+  },
+  "sim": {
+    "bin": "/home/slientbob/Projects/easysmx-x15-sim/build/x15-sim",
+    "socket": "/tmp/easysmx-x15-sim.sock",
+    "udp": "127.0.0.1:45822",
+    "dry_run": false,
+    "status": "started"
+  },
+  "xbox_dj_dir": "/home/slientbob/Projects/xbox-dj-midi",
+  "scenarios_dir": "/home/slientbob/Projects/easysmx-x15-sim/scenarios",
+  "fuzz_rounds": 6,
+  "oracles": [
+    {
+      "name": "sim connect/disconnect",
+      "status": "pass",
+      "detail": "reconnect + reset round-trip on the unix socket",
+      "remediation": "Accept a second connection after the client disconnects. `reset` restores connected=true, model EasySMX-X15, vid 045e, pid 028e, dongle 1a34:f517.",
+      "reproducer": null,
+      "evidence": {
+        "seq": 1
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "sim 1000Hz Hall-effect axis bounds",
+      "status": "pass",
+      "detail": "sticks clamped to [-1, 1], triggers to [0, 1], hz=1000, udp packets=3",
+      "remediation": "Clamp Hall sticks to [-1, 1] (raw int16 -32768..32767) and triggers to [0, 1] (raw 0..32767) before the state reply and before UDP 45822. Keep hz at 1000. Out-of-range sets are rejected or clamped; they must not echo.",
+      "reproducer": null,
+      "evidence": {
+        "probes": 4,
+        "udp": 3,
+        "udp_errors": []
+      },
+      "duration_ms": 50
+    },
+    {
+      "name": "sim M1/M2 remap fidelity",
+      "status": "pass",
+      "detail": "M1/M2 table round-trips and held paddles assert their targets",
+      "remediation": "Honor `remap` in state.remap and UDP. While M1 or M2 is held, also assert the mapped button (default M1=dpad_left, M2=dpad_right) so the virtual XInput pad matches the table. Reject unknown targets and keep the previous mapping.",
+      "reproducer": null,
+      "evidence": {},
+      "duration_ms": 0
+    },
+    {
+      "name": "sim mode switch",
+      "status": "pass",
+      "detail": "dongle_24g/bluetooth/usb_c and pc_xinput/switch round-trip",
+      "remediation": "Implement `mode` (dongle_24g | bluetooth | usb_c) and `layout` (pc_xinput | switch). Unknown values must be rejected without changing the latched mode. The hardware chord B+Back+Start toggles layout; the socket command must do it explicitly.",
+      "reproducer": null,
+      "evidence": {},
+      "duration_ms": 0
+    },
+    {
+      "name": "sim fault injection and recovery",
+      "status": "pass",
+      "detail": "disconnect drops the link; usbc_rumble_loop latches; fault none + dongle_24g restores it",
+      "remediation": "Implement fault types none | usbc_rumble_loop | disconnect. `disconnect` sets connected=false. `fault none` followed by `mode dongle_24g` must restore connected=true and fault=none (the USB-C rumble-loop recovery path).",
+      "reproducer": null,
+      "evidence": {},
+      "duration_ms": 0
+    },
+    {
+      "name": "invariant: no stuck NoteOn on rapid A/HC/Cue release",
+      "status": "pass",
+      "detail": "holdable notes 37/39-42 closed; NoteOff stayed on the pressed channel",
+      "remediation": "Pair every Cue/Hotcue NoteOn with a NoteOff on the channel that was pressed, including when LB/RB mirrors the cursor before release. See Mapper::update_hold.",
+      "reproducer": null,
+      "evidence": {
+        "events": 90,
+        "focus": "D1_HC4"
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "invariant: LB+RB+R3 resets 7 CCs including Volume 100, no mirror jump",
+      "status": "pass",
+      "detail": "one burst CC 1/2/3/4/5/10=64 and CC 7=100 on deck 1; focus stayed Vol D1",
+      "remediation": "On LB+RB+R3 rising edge, force-emit the seven active-deck CCs (Volume default 100) and latch bumper_chord so neither bumper release mirror-jumps.",
+      "reproducer": null,
+      "evidence": {
+        "focus": "D1_VOL",
+        "bursts": [
+          {
+            "channel": 0,
+            "index": 0,
+            "count": 15,
+            "values": {
+              "7": 100,
+              "1": 64,
+              "2": 64,
+              "3": 64,
+              "4": 64,
+              "5": 64,
+              "10": 64
+            }
+          }
+        ],
+        "event": "RESET D1"
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "invariant: M1 -> Volume zone jump",
+      "status": "pass",
+      "detail": "D-pad Left jumped to Vol D1 then, on deck 2, to Vol D2",
+      "remediation": "Map M1 to dpad_left. On that rising edge, move focus to D1_VOL or D2_VOL of the active deck.",
+      "reproducer": null,
+      "evidence": {
+        "focus_trace": [
+          "D1_VOL",
+          "D2_VOL"
+        ],
+        "end_focus": "D2_VOL",
+        "deck": 2
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "invariant: R3 hotcue clear notes 51-54",
+      "status": "pass",
+      "detail": "Hc1..Hc4 on both decks emitted paired notes 51-54; R3 on Cue was silent",
+      "remediation": "R3 on a focused Hc1..Hc4 emits NoteOn+NoteOff of notes 51..54 on that deck channel. R3 on any other button emits nothing. LB+RB+R3 stays on the 7-knob reset path.",
+      "reproducer": null,
+      "evidence": {
+        "last_event": "CLR HC1",
+        "events": 16
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "invariant: X hold + LStick loop resize never fires Track Load note 44",
+      "status": "pass",
+      "detail": "notes 48/49 fired; deck-channel note 44 did not fire on X release",
+      "remediation": "While X is held, left-stick up/down emits loop double (48) / halve (49) and sets x_used_for_loop. The X release must then skip Track Load note 44. The cursor stays put.",
+      "reproducer": null,
+      "evidence": {
+        "focus": "D2_VOL",
+        "doubles": 2,
+        "halves": 1
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "scenario:deck_reset_chord.json",
+      "status": "pass",
+      "detail": "40 steps",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "reproducer": null,
+      "evidence": {
+        "steps": 40,
+        "sim": true
+      },
+      "duration_ms": 26
+    },
+    {
+      "name": "scenario:dj_mix_full.json",
+      "status": "pass",
+      "detail": "81 steps",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "reproducer": null,
+      "evidence": {
+        "steps": 81,
+        "sim": true
+      },
+      "duration_ms": 730
+    },
+    {
+      "name": "scenario:hotcue_clear_and_juggle.json",
+      "status": "pass",
+      "detail": "31 steps",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "reproducer": null,
+      "evidence": {
+        "steps": 31,
+        "sim": true
+      },
+      "duration_ms": 252
+    },
+    {
+      "name": "scenario:m1_m2_paddles.json",
+      "status": "pass",
+      "detail": "23 steps",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "reproducer": null,
+      "evidence": {
+        "steps": 23,
+        "sim": true
+      },
+      "duration_ms": 477
+    },
+    {
+      "name": "scenario:stress_1000hz_fuzz.json",
+      "status": "pass",
+      "detail": "121 steps",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "reproducer": null,
+      "evidence": {
+        "steps": 121,
+        "sim": true
+      },
+      "duration_ms": 4
+    },
+    {
+      "name": "scenario:usbc_fault_recovery.json",
+      "status": "pass",
+      "detail": "13 steps",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "reproducer": null,
+      "evidence": {
+        "steps": 13,
+        "sim": true
+      },
+      "duration_ms": 50
+    },
+    {
+      "name": "fuzz: simulator contract",
+      "status": "pass",
+      "detail": "6 adversarial rounds, 0 contract violations",
+      "remediation": "Clamp axes, keep hz at 1000, and only store known mode/layout/fault/remap values. The shrunk scenario is the minimal socket script that still violates the contract.",
+      "reproducer": null,
+      "evidence": {
+        "rounds": 6,
+        "seed": 88594
+      },
+      "duration_ms": 7
+    },
+    {
+      "name": "fuzz: DJ invariant mash",
+      "status": "pass",
+      "detail": "24 random pad traces left no stuck notes and no X-hold Track Load",
+      "remediation": "A random press/release mash plus a neutral tail must close every NoteOn. If X was used to emit note 48 or 49, the matching X release must not emit note 44 on channel 0 or 1.",
+      "reproducer": null,
+      "evidence": {
+        "trials": 24
+      },
+      "duration_ms": 4
+    },
+    {
+      "name": "xbox-dj-midi ctest",
+      "status": "pass",
+      "detail": "100% tests passed out of 1",
+      "remediation": "Fix the failing mapper assertion in tests/test_mapper.cpp. M1->Volume, the 7-knob reset, hotcue clear, and X-hold Load suppression live there.",
+      "reproducer": null,
+      "evidence": {
+        "tail": "Test project /home/slientbob/Projects/xbox-dj-midi/build\n    Start 1: mapper\n1/1 Test #1: mapper ...........................   Passed    0.00 sec\n\n100% tests passed out of 1\n\nTotal Test time (real) =   0.00 sec",
+        "exit": 0
+      },
+      "duration_ms": 9
+    },
+    {
+      "name": "xbox-dj-midi --self-test + aseqdump",
+      "status": "pass",
+      "detail": "50/50 checks passed",
+      "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
+      "reproducer": null,
+      "evidence": {
+        "events": 329,
+        "rows": 50,
+        "exit": 0,
+        "log_tail": "P4X deck 2: X+LStick up = loop double ch1    NoteOn ch1 48, none ch0                      ons ch1=1                                    PASS\nP4X deck 2: X+LStick down = loop halve ch1   NoteOn ch1 49                                ons=1                                        PASS\nP4X deck 2 X release: no Load                0 NoteOn ch1 44                              ons=0                                        PASS\nP5 LB press alone does not jump              still Crossfader                             Crossfader                                   PASS\nP5 LB tap on master -> Vol D1                focused=Vol D1, deck 1                       Vol D1 deck=1                                PASS\n...(truncated)"
+      },
+      "duration_ms": 4115
+    },
+    {
+      "name": "node tests/test_mixxx_mapping.mjs",
+      "status": "pass",
+      "detail": "67/67",
+      "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54, and the Volume CC.",
+      "reproducer": null,
+      "evidence": {
+        "fails": [],
+        "exit": 0,
+        "tail": "PASS  Deck 2 Hotcue 2 press & release\nPASS  Deck 2 Hotcue 3 press & release\nPASS  Deck 2 Hotcue 4 press & release\nPASS  Deck 2 Hotcue 1 clear pulse\nPASS  Deck 2 Hotcue 2 clear pulse\nPASS  Deck 2 Hotcue 3 clear pulse\nPASS  Deck 2 Hotcue 4 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggl...(truncated)"
+      },
+      "duration_ms": 35
+    },
+    {
+      "name": "capture: no stuck NoteOn",
+      "status": "pass",
+      "detail": "cue/hotcue NoteOn balances to NoteOff across the ALSA capture",
+      "remediation": "Fix hold tracking so every Cue (37) and Hotcue (39-42) NoteOn has a NoteOff on the original channel. Self-test rows containing 'NoteOff' must PASS.",
+      "reproducer": null,
+      "evidence": {
+        "noteoff_rows": 2
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "capture: ultimate reset Volume 100",
+      "status": "pass",
+      "detail": "ALSA capture contains the 7-CC burst including CC 7 = 100 and P7c passed",
+      "remediation": "LB+RB+R3 must force-emit CC 1,2,3,4,5,10 = 64 and CC 7 = 100, and P7c must PASS (mirror jump suppressed, focus unchanged).",
+      "reproducer": null,
+      "evidence": {
+        "bursts": 1,
+        "p7c": [
+          "P7c LB+RB+R3 Ultimate Reset D1               7 knobs reset (Vol 100), CC7 forced once, RESET D1 lowered=84 cc7=1 event=RESET D1 focused=Vol D1 PASS"
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "capture: R3 hotcue clear 51-54",
+      "status": "pass",
+      "detail": "notes 51-54 are paired NoteOn/NoteOff pulses",
+      "remediation": "R3 on Hc1..Hc4 must emit notes 51, 52, 53, 54 as NoteOn+NoteOff on the deck channel.",
+      "reproducer": null,
+      "evidence": {
+        "p7b": [
+          "P7b R3 on Hc1 D1 -> clear pulse",
+          "P7b R3 on Hc4 D2 -> clear pulse"
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "capture: X-hold suppresses Track Load",
+      "status": "pass",
+      "detail": "P4X 'no Load' rows passed (note 44 is absent after loop resize)",
+      "remediation": "After X-hold emits loop double/halve (notes 48/49), releasing X must not emit Track Load note 44 on the deck channel. See the P4X checks in self_test.cpp.",
+      "reproducer": null,
+      "evidence": {
+        "rows": [
+          "P4X X release after loop sizing: no Load",
+          "P4X deck 2 X release: no Load"
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "capture: M1 volume zone (self-test/ctest evidence)",
+      "status": "pass",
+      "detail": "no failing Volume-focus rows in the self-test report; ctest covers M1->Vol directly",
+      "remediation": "D-pad Left (M1) must focus D1_VOL or D2_VOL. test_zone_jumps in test_mapper.cpp is the executable check; keep it green.",
+      "reproducer": null,
+      "evidence": {
+        "log_present": true
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "xbox-dj-midi verify_e2e.py",
+      "status": "pass",
+      "detail": "7/7 checks passed",
+      "remediation": "Open scripts/verify_e2e.py output. Unit failures belong in test_mapper.cpp; mapping failures belong in mixxx/Xbox_DJ_MIDI.midi.js; a missing gamepad/dongle fails '--check-device' until an XInput pad or 1a34:f517 dongle is present.",
+      "reproducer": null,
+      "evidence": {
+        "exit": 0,
+        "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P12 unique MIDI pairs                        19 CC pairs, 35 note pairs                   cc=19 notes=35                               \u001b[32mPASS\u001b[0m\n      | P12 graph walks intact                       every BFS step landed exactly                all steps exact                              \u001b[32mPASS\u001b[0m\n      | P12 ALSA delivery                 ...(truncated)"
+      },
+      "duration_ms": 4315
+    }
+  ],
+  "remediations": [],
+  "iteration_scores": [
+    {
+      "iteration": 1,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "total": 27,
+      "percent": 100.0,
+      "ok": true
+    }
+  ],
+  "history": [
+    {
+      "iteration": 1,
+      "score": {
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "total": 27,
+        "percent": 100.0,
+        "ok": true
+      },
+      "oracles": [
+        {
+          "name": "sim connect/disconnect",
+          "status": "pass",
+          "detail": "reconnect + reset round-trip on the unix socket",
+          "remediation": "Accept a second connection after the client disconnects. `reset` restores connected=true, model EasySMX-X15, vid 045e, pid 028e, dongle 1a34:f517.",
+          "reproducer": null,
+          "evidence": {
+            "seq": 1
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "sim 1000Hz Hall-effect axis bounds",
+          "status": "pass",
+          "detail": "sticks clamped to [-1, 1], triggers to [0, 1], hz=1000, udp packets=3",
+          "remediation": "Clamp Hall sticks to [-1, 1] (raw int16 -32768..32767) and triggers to [0, 1] (raw 0..32767) before the state reply and before UDP 45822. Keep hz at 1000. Out-of-range sets are rejected or clamped; they must not echo.",
+          "reproducer": null,
+          "evidence": {
+            "probes": 4,
+            "udp": 3,
+            "udp_errors": []
+          },
+          "duration_ms": 50
+        },
+        {
+          "name": "sim M1/M2 remap fidelity",
+          "status": "pass",
+          "detail": "M1/M2 table round-trips and held paddles assert their targets",
+          "remediation": "Honor `remap` in state.remap and UDP. While M1 or M2 is held, also assert the mapped button (default M1=dpad_left, M2=dpad_right) so the virtual XInput pad matches the table. Reject unknown targets and keep the previous mapping.",
+          "reproducer": null,
+          "evidence": {},
+          "duration_ms": 0
+        },
+        {
+          "name": "sim mode switch",
+          "status": "pass",
+          "detail": "dongle_24g/bluetooth/usb_c and pc_xinput/switch round-trip",
+          "remediation": "Implement `mode` (dongle_24g | bluetooth | usb_c) and `layout` (pc_xinput | switch). Unknown values must be rejected without changing the latched mode. The hardware chord B+Back+Start toggles layout; the socket command must do it explicitly.",
+          "reproducer": null,
+          "evidence": {},
+          "duration_ms": 0
+        },
+        {
+          "name": "sim fault injection and recovery",
+          "status": "pass",
+          "detail": "disconnect drops the link; usbc_rumble_loop latches; fault none + dongle_24g restores it",
+          "remediation": "Implement fault types none | usbc_rumble_loop | disconnect. `disconnect` sets connected=false. `fault none` followed by `mode dongle_24g` must restore connected=true and fault=none (the USB-C rumble-loop recovery path).",
+          "reproducer": null,
+          "evidence": {},
+          "duration_ms": 0
+        },
+        {
+          "name": "invariant: no stuck NoteOn on rapid A/HC/Cue release",
+          "status": "pass",
+          "detail": "holdable notes 37/39-42 closed; NoteOff stayed on the pressed channel",
+          "remediation": "Pair every Cue/Hotcue NoteOn with a NoteOff on the channel that was pressed, including when LB/RB mirrors the cursor before release. See Mapper::update_hold.",
+          "reproducer": null,
+          "evidence": {
+            "events": 90,
+            "focus": "D1_HC4"
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "invariant: LB+RB+R3 resets 7 CCs including Volume 100, no mirror jump",
+          "status": "pass",
+          "detail": "one burst CC 1/2/3/4/5/10=64 and CC 7=100 on deck 1; focus stayed Vol D1",
+          "remediation": "On LB+RB+R3 rising edge, force-emit the seven active-deck CCs (Volume default 100) and latch bumper_chord so neither bumper release mirror-jumps.",
+          "reproducer": null,
+          "evidence": {
+            "focus": "D1_VOL",
+            "bursts": [
+              {
+                "channel": 0,
+                "index": 0,
+                "count": 15,
+                "values": {
+                  "7": 100,
+                  "1": 64,
+                  "2": 64,
+                  "3": 64,
+                  "4": 64,
+                  "5": 64,
+                  "10": 64
+                }
+              }
+            ],
+            "event": "RESET D1"
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "invariant: M1 -> Volume zone jump",
+          "status": "pass",
+          "detail": "D-pad Left jumped to Vol D1 then, on deck 2, to Vol D2",
+          "remediation": "Map M1 to dpad_left. On that rising edge, move focus to D1_VOL or D2_VOL of the active deck.",
+          "reproducer": null,
+          "evidence": {
+            "focus_trace": [
+              "D1_VOL",
+              "D2_VOL"
+            ],
+            "end_focus": "D2_VOL",
+            "deck": 2
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "invariant: R3 hotcue clear notes 51-54",
+          "status": "pass",
+          "detail": "Hc1..Hc4 on both decks emitted paired notes 51-54; R3 on Cue was silent",
+          "remediation": "R3 on a focused Hc1..Hc4 emits NoteOn+NoteOff of notes 51..54 on that deck channel. R3 on any other button emits nothing. LB+RB+R3 stays on the 7-knob reset path.",
+          "reproducer": null,
+          "evidence": {
+            "last_event": "CLR HC1",
+            "events": 16
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "invariant: X hold + LStick loop resize never fires Track Load note 44",
+          "status": "pass",
+          "detail": "notes 48/49 fired; deck-channel note 44 did not fire on X release",
+          "remediation": "While X is held, left-stick up/down emits loop double (48) / halve (49) and sets x_used_for_loop. The X release must then skip Track Load note 44. The cursor stays put.",
+          "reproducer": null,
+          "evidence": {
+            "focus": "D2_VOL",
+            "doubles": 2,
+            "halves": 1
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "scenario:deck_reset_chord.json",
+          "status": "pass",
+          "detail": "40 steps",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "reproducer": null,
+          "evidence": {
+            "steps": 40,
+            "sim": true
+          },
+          "duration_ms": 26
+        },
+        {
+          "name": "scenario:dj_mix_full.json",
+          "status": "pass",
+          "detail": "81 steps",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "reproducer": null,
+          "evidence": {
+            "steps": 81,
+            "sim": true
+          },
+          "duration_ms": 730
+        },
+        {
+          "name": "scenario:hotcue_clear_and_juggle.json",
+          "status": "pass",
+          "detail": "31 steps",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "reproducer": null,
+          "evidence": {
+            "steps": 31,
+            "sim": true
+          },
+          "duration_ms": 252
+        },
+        {
+          "name": "scenario:m1_m2_paddles.json",
+          "status": "pass",
+          "detail": "23 steps",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "reproducer": null,
+          "evidence": {
+            "steps": 23,
+            "sim": true
+          },
+          "duration_ms": 477
+        },
+        {
+          "name": "scenario:stress_1000hz_fuzz.json",
+          "status": "pass",
+          "detail": "121 steps",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "reproducer": null,
+          "evidence": {
+            "steps": 121,
+            "sim": true
+          },
+          "duration_ms": 4
+        },
+        {
+          "name": "scenario:usbc_fault_recovery.json",
+          "status": "pass",
+          "detail": "13 steps",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "reproducer": null,
+          "evidence": {
+            "steps": 13,
+            "sim": true
+          },
+          "duration_ms": 50
+        },
+        {
+          "name": "fuzz: simulator contract",
+          "status": "pass",
+          "detail": "6 adversarial rounds, 0 contract violations",
+          "remediation": "Clamp axes, keep hz at 1000, and only store known mode/layout/fault/remap values. The shrunk scenario is the minimal socket script that still violates the contract.",
+          "reproducer": null,
+          "evidence": {
+            "rounds": 6,
+            "seed": 88594
+          },
+          "duration_ms": 7
+        },
+        {
+          "name": "fuzz: DJ invariant mash",
+          "status": "pass",
+          "detail": "24 random pad traces left no stuck notes and no X-hold Track Load",
+          "remediation": "A random press/release mash plus a neutral tail must close every NoteOn. If X was used to emit note 48 or 49, the matching X release must not emit note 44 on channel 0 or 1.",
+          "reproducer": null,
+          "evidence": {
+            "trials": 24
+          },
+          "duration_ms": 4
+        },
+        {
+          "name": "xbox-dj-midi ctest",
+          "status": "pass",
+          "detail": "100% tests passed out of 1",
+          "remediation": "Fix the failing mapper assertion in tests/test_mapper.cpp. M1->Volume, the 7-knob reset, hotcue clear, and X-hold Load suppression live there.",
+          "reproducer": null,
+          "evidence": {
+            "tail": "Test project /home/slientbob/Projects/xbox-dj-midi/build\n    Start 1: mapper\n1/1 Test #1: mapper ...........................   Passed    0.00 sec\n\n100% tests passed out of 1\n\nTotal Test time (real) =   0.00 sec",
+            "exit": 0
+          },
+          "duration_ms": 9
+        },
+        {
+          "name": "xbox-dj-midi --self-test + aseqdump",
+          "status": "pass",
+          "detail": "50/50 checks passed",
+          "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
+          "reproducer": null,
+          "evidence": {
+            "events": 329,
+            "rows": 50,
+            "exit": 0,
+            "log_tail": "P4X deck 2: X+LStick up = loop double ch1    NoteOn ch1 48, none ch0                      ons ch1=1                                    PASS\nP4X deck 2: X+LStick down = loop halve ch1   NoteOn ch1 49                                ons=1                                        PASS\nP4X deck 2 X release: no Load                0 NoteOn ch1 44                              ons=0                                        PASS\nP5 LB press alone does not jump              still Crossfader                             Crossfader                                   PASS\nP5 LB tap on master -> Vol D1                focused=Vol D1, deck 1                       Vol D1 deck=1                                PASS\n...(truncated)"
+          },
+          "duration_ms": 4115
+        },
+        {
+          "name": "node tests/test_mixxx_mapping.mjs",
+          "status": "pass",
+          "detail": "67/67",
+          "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54, and the Volume CC.",
+          "reproducer": null,
+          "evidence": {
+            "fails": [],
+            "exit": 0,
+            "tail": "PASS  Deck 2 Hotcue 2 press & release\nPASS  Deck 2 Hotcue 3 press & release\nPASS  Deck 2 Hotcue 4 press & release\nPASS  Deck 2 Hotcue 1 clear pulse\nPASS  Deck 2 Hotcue 2 clear pulse\nPASS  Deck 2 Hotcue 3 clear pulse\nPASS  Deck 2 Hotcue 4 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggl...(truncated)"
+          },
+          "duration_ms": 35
+        },
+        {
+          "name": "capture: no stuck NoteOn",
+          "status": "pass",
+          "detail": "cue/hotcue NoteOn balances to NoteOff across the ALSA capture",
+          "remediation": "Fix hold tracking so every Cue (37) and Hotcue (39-42) NoteOn has a NoteOff on the original channel. Self-test rows containing 'NoteOff' must PASS.",
+          "reproducer": null,
+          "evidence": {
+            "noteoff_rows": 2
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "capture: ultimate reset Volume 100",
+          "status": "pass",
+          "detail": "ALSA capture contains the 7-CC burst including CC 7 = 100 and P7c passed",
+          "remediation": "LB+RB+R3 must force-emit CC 1,2,3,4,5,10 = 64 and CC 7 = 100, and P7c must PASS (mirror jump suppressed, focus unchanged).",
+          "reproducer": null,
+          "evidence": {
+            "bursts": 1,
+            "p7c": [
+              "P7c LB+RB+R3 Ultimate Reset D1               7 knobs reset (Vol 100), CC7 forced once, RESET D1 lowered=84 cc7=1 event=RESET D1 focused=Vol D1 PASS"
+            ]
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "capture: R3 hotcue clear 51-54",
+          "status": "pass",
+          "detail": "notes 51-54 are paired NoteOn/NoteOff pulses",
+          "remediation": "R3 on Hc1..Hc4 must emit notes 51, 52, 53, 54 as NoteOn+NoteOff on the deck channel.",
+          "reproducer": null,
+          "evidence": {
+            "p7b": [
+              "P7b R3 on Hc1 D1 -> clear pulse",
+              "P7b R3 on Hc4 D2 -> clear pulse"
+            ]
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "capture: X-hold suppresses Track Load",
+          "status": "pass",
+          "detail": "P4X 'no Load' rows passed (note 44 is absent after loop resize)",
+          "remediation": "After X-hold emits loop double/halve (notes 48/49), releasing X must not emit Track Load note 44 on the deck channel. See the P4X checks in self_test.cpp.",
+          "reproducer": null,
+          "evidence": {
+            "rows": [
+              "P4X X release after loop sizing: no Load",
+              "P4X deck 2 X release: no Load"
+            ]
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "capture: M1 volume zone (self-test/ctest evidence)",
+          "status": "pass",
+          "detail": "no failing Volume-focus rows in the self-test report; ctest covers M1->Vol directly",
+          "remediation": "D-pad Left (M1) must focus D1_VOL or D2_VOL. test_zone_jumps in test_mapper.cpp is the executable check; keep it green.",
+          "reproducer": null,
+          "evidence": {
+            "log_present": true
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "xbox-dj-midi verify_e2e.py",
+          "status": "pass",
+          "detail": "7/7 checks passed",
+          "remediation": "Open scripts/verify_e2e.py output. Unit failures belong in test_mapper.cpp; mapping failures belong in mixxx/Xbox_DJ_MIDI.midi.js; a missing gamepad/dongle fails '--check-device' until an XInput pad or 1a34:f517 dongle is present.",
+          "reproducer": null,
+          "evidence": {
+            "exit": 0,
+            "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P12 unique MIDI pairs                        19 CC pairs, 35 note pairs                   cc=19 notes=35                               \u001b[32mPASS\u001b[0m\n      | P12 graph walks intact                       every BFS step landed exactly                all steps exact                              \u001b[32mPASS\u001b[0m\n      | P12 ALSA delivery                 ...(truncated)"
+          },
+          "duration_ms": 4315
+        }
+      ]
+    }
+  ]
+}

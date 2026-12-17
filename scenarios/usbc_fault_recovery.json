@@ -1,0 +1,173 @@
+{
+  "schema": "easysmx-x15-scenario/1",
+  "name": "usbc_fault_recovery",
+  "description": "Inject fault usbc_rumble_loop while the pad is in usb_c, send input during the fault, then recover by selecting dongle_24g and clearing the fault.",
+  "controller": "EasySMX-X15",
+  "sock": "/tmp/easysmx-x15-sim.sock",
+  "mapper": "Spatial Console v3.3",
+  "steps": [
+    {
+      "id": "001_reset",
+      "delay_ms": 0,
+      "cmd": "reset",
+      "args": {},
+      "expected_notes": "Known pad before the cable fault."
+    },
+    {
+      "id": "002_mode_usbc",
+      "delay_ms": 20,
+      "cmd": "mode",
+      "args": {
+        "mode": "usb_c"
+      },
+      "expected_notes": "Switch the link to usb_c. This is the XInput cable path, VID 045e PID 028e."
+    },
+    {
+      "id": "003_layout",
+      "delay_ms": 20,
+      "cmd": "layout",
+      "args": {
+        "layout": "pc_xinput"
+      },
+      "expected_notes": "Keep the PC XInput face map on the cable."
+    },
+    {
+      "id": "004_inject",
+      "delay_ms": 20,
+      "cmd": "fault",
+      "args": {
+        "type": "usbc_rumble_loop"
+      },
+      "expected_notes": "Inject usbc_rumble_loop. The header fault badge and rumble meters should show the runaway while the cable link is up."
+    },
+    {
+      "id": "005_state_fault",
+      "delay_ms": 40,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "Read back mode usb_c and fault usbc_rumble_loop."
+    },
+    {
+      "id": "006_wiggle",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.85,
+          "ly": -0.4,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Stick and face input during usbc_rumble_loop still travels on the wire."
+    },
+    {
+      "id": "007_a_during_fault",
+      "delay_ms": 25,
+      "cmd": "press",
+      "args": {
+        "button": "a",
+        "ms": 80
+      },
+      "expected_notes": "A still pulses during usbc_rumble_loop."
+    },
+    {
+      "id": "008_recover_mode",
+      "delay_ms": 250,
+      "cmd": "mode",
+      "args": {
+        "mode": "dongle_24g"
+      },
+      "expected_notes": "Recovery: leave usb_c and select dongle_24g, the 2.4 GHz receiver 1a34:f517."
+    },
+    {
+      "id": "009_clear_fault",
+      "delay_ms": 30,
+      "cmd": "fault",
+      "args": {
+        "type": "none"
+      },
+      "expected_notes": "Clear the fault. The badge returns to none and the rumble loop stops."
+    },
+    {
+      "id": "010_center",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Center the sticks after the cable fault."
+    },
+    {
+      "id": "011_state_recovered",
+      "delay_ms": 20,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "Read back mode dongle_24g, fault none, sticks centered."
+    },
+    {
+      "id": "012_a_after",
+      "delay_ms": 25,
+      "cmd": "press",
+      "args": {
+        "button": "a",
+        "ms": 80
+      },
+      "expected_notes": "A pulses after recovery, confirming the dongle path accepts input."
+    },
+    {
+      "id": "013_state_end",
+      "delay_ms": 100,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "Final readback on dongle_24g with fault none."
+    }
+  ]
+}

@@ -1,0 +1,1198 @@
+{
+  "schema": "easysmx-x15-scenario/1",
+  "name": "deck_reset_chord",
+  "description": "Move HiEq, MidEq, LoEq, Filter, Gain, Rate, and Vol on Deck 1, then LB+RB+R3 resets that deck. Releasing the bumpers keeps the cursor on Gain D1 (zero mirror jump).",
+  "controller": "EasySMX-X15",
+  "sock": "/tmp/easysmx-x15-sim.sock",
+  "mapper": "Spatial Console v3.3",
+  "steps": [
+    {
+      "id": "001_reset",
+      "delay_ms": 0,
+      "cmd": "reset",
+      "args": {},
+      "expected_notes": "Clear buttons, axes, and the fault flag so this run starts from a known pad."
+    },
+    {
+      "id": "002_mode",
+      "delay_ms": 20,
+      "cmd": "mode",
+      "args": {
+        "mode": "dongle_24g"
+      },
+      "expected_notes": "Select dongle_24g, the 2.4 GHz receiver 1a34:f517."
+    },
+    {
+      "id": "003_layout",
+      "delay_ms": 20,
+      "cmd": "layout",
+      "args": {
+        "layout": "pc_xinput"
+      },
+      "expected_notes": "PC XInput face map: A bottom, B right, X left, Y top."
+    },
+    {
+      "id": "004_fault_none",
+      "delay_ms": 20,
+      "cmd": "fault",
+      "args": {
+        "type": "none"
+      },
+      "expected_notes": "Clear any injected fault."
+    },
+    {
+      "id": "005_remap",
+      "delay_ms": 20,
+      "cmd": "remap",
+      "args": {
+        "m1": "dpad_left",
+        "m2": "dpad_right"
+      },
+      "expected_notes": "Paddle remap for this rig: M1 targets dpad_left, M2 targets dpad_right."
+    },
+    {
+      "id": "006_state_pose",
+      "delay_ms": 20,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "Pose readback. Cursor on the Crossfader, Deck 1 active, before the seven knobs move."
+    },
+    {
+      "id": "007_jump_filter",
+      "delay_ms": 25,
+      "cmd": "press",
+      "args": {
+        "button": "back",
+        "ms": 70
+      },
+      "expected_notes": "Back zone-jumps to Filter D1."
+    },
+    {
+      "id": "008_filter",
+      "delay_ms": 90,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": -1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Filter D1 (CC 5) moves off 64. Right stick up (ry -1, vertical knobs increase) for 160 ms, about 25 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "009_filter_center",
+      "delay_ms": 160,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "010_to_rate",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": -1.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Filter D1 left edge -> Rate D1."
+    },
+    {
+      "id": "011_to_rate_center",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Left stick returns to center inside the 380 ms nav-repeat window, so the deflection above is exactly one graph edge."
+    },
+    {
+      "id": "012_rate",
+      "delay_ms": 20,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": -1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Rate D1 (CC 10) moves off 64. Right stick up (ry -1, vertical knobs increase) for 160 ms, about 25 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "013_rate_center",
+      "delay_ms": 160,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "014_to_mid",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Rate D1 right edge -> MidEq D1."
+    },
+    {
+      "id": "015_to_mid_center",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Left stick returns to center inside the 380 ms nav-repeat window, so the deflection above is exactly one graph edge."
+    },
+    {
+      "id": "016_mid",
+      "delay_ms": 20,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": -1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "MidEq D1 (CC 3) moves off 64. Right stick up (ry -1, vertical knobs increase) for 160 ms, about 25 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "017_mid_center",
+      "delay_ms": 160,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "018_to_hi",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "MidEq D1 up -> HiEq D1."
+    },
+    {
+      "id": "019_to_hi_center",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Left stick returns to center inside the 380 ms nav-repeat window, so the deflection above is exactly one graph edge."
+    },
+    {
+      "id": "020_hi",
+      "delay_ms": 20,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": -1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "HiEq D1 (CC 2) moves off 64. Right stick up (ry -1, vertical knobs increase) for 160 ms, about 25 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "021_hi_center",
+      "delay_ms": 160,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "022_down_mid",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "HiEq D1 down -> MidEq D1."
+    },
+    {
+      "id": "023_down_mid_center",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Left stick returns to center inside the 380 ms nav-repeat window, so the deflection above is exactly one graph edge."
+    },
+    {
+      "id": "024_to_lo",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "MidEq D1 down -> LoEq D1."
+    },
+    {
+      "id": "025_to_lo_center",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Left stick returns to center inside the 380 ms nav-repeat window, so the deflection above is exactly one graph edge."
+    },
+    {
+      "id": "026_lo",
+      "delay_ms": 20,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": -1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "LoEq D1 (CC 4) moves off 64. Right stick up (ry -1, vertical knobs increase) for 160 ms, about 25 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "027_lo_center",
+      "delay_ms": 160,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "028_to_vol",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 1.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "LoEq D1 right edge -> Vol D1."
+    },
+    {
+      "id": "029_to_vol_center",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Left stick returns to center inside the 380 ms nav-repeat window, so the deflection above is exactly one graph edge."
+    },
+    {
+      "id": "030_vol",
+      "delay_ms": 20,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Vol D1 (CC 7) moves down from its default of 100. Right stick down (ry +1, vertical knobs decrease) for 160 ms, about 25 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "031_vol_center",
+      "delay_ms": 160,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "032_to_gain",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": -1.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Vol D1 up -> Gain D1."
+    },
+    {
+      "id": "033_to_gain_center",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Left stick returns to center inside the 380 ms nav-repeat window, so the deflection above is exactly one graph edge."
+    },
+    {
+      "id": "034_gain",
+      "delay_ms": 20,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": -1.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Gain D1 (CC 1) moves off 64. Cursor remains on Gain D1. Right stick up (ry -1, vertical knobs increase) for 160 ms, about 25 CC counts while the bridge polls the hold."
+    },
+    {
+      "id": "035_gain_center",
+      "delay_ms": 160,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Right stick returns to center. The knob value stays latched."
+    },
+    {
+      "id": "036_chord_arm",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 1,
+          "rb": 1,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Hold LB and RB together. The bumper chord arms. R3 is still up, so the reset waits, and neither bumper has released."
+    },
+    {
+      "id": "037_chord_r3",
+      "delay_ms": 40,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 1,
+          "rb": 1,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 1,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "LB+RB+R3 rising edge while both bumpers are held. Deck 1 reset: HiEq, MidEq, LoEq, Filter, Gain, and Rate return to 64, Vol returns to 100. Cursor remains on Gain D1."
+    },
+    {
+      "id": "038_chord_release",
+      "delay_ms": 50,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Release LB, RB, and R3 in the same snapshot. Mirror jumps stay suppressed. Cursor remains on Gain D1."
+    },
+    {
+      "id": "039_park",
+      "delay_ms": 30,
+      "cmd": "set",
+      "args": {
+        "buttons": {
+          "a": 0,
+          "b": 0,
+          "x": 0,
+          "y": 0,
+          "lb": 0,
+          "rb": 0,
+          "back": 0,
+          "start": 0,
+          "guide": 0,
+          "l3": 0,
+          "r3": 0,
+          "dpad_up": 0,
+          "dpad_down": 0,
+          "dpad_left": 0,
+          "dpad_right": 0,
+          "m1": 0,
+          "m2": 0
+        },
+        "axes": {
+          "lx": 0.0,
+          "ly": 0.0,
+          "rx": 0.0,
+          "ry": 0.0,
+          "lt": 0.0,
+          "rt": 0.0
+        }
+      },
+      "expected_notes": "Park every button and both sticks. Triggers rest at 0."
+    },
+    {
+      "id": "040_state_end",
+      "delay_ms": 20,
+      "cmd": "state",
+      "args": {},
+      "expected_notes": "Read the pad back after the run."
+    }
+  ]
+}
