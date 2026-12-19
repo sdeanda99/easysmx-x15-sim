@@ -4,7 +4,7 @@
   "description": "Inject fault usbc_rumble_loop while the pad is in usb_c, send input during the fault, then recover by selecting dongle_24g and clearing the fault.",
   "controller": "EasySMX-X15",
   "sock": "/tmp/easysmx-x15-sim.sock",
-  "mapper": "Spatial Console v3.3",
+  "mapper": "Spatial Console v3.5",
   "steps": [
     {
       "id": "001_reset",

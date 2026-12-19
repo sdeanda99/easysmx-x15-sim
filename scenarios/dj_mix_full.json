@@ -4,7 +4,7 @@
   "description": "Full two-deck mix: library browse, track Load, Cue and Play on Deck 1 and Deck 2, HiEq/MidEq/LoEq sweep, Filter sweep, and a crossfader blend from the Hall triggers. Cursor starts on the Crossfader with Deck 1 active.",
   "controller": "EasySMX-X15",
   "sock": "/tmp/easysmx-x15-sim.sock",
-  "mapper": "Spatial Console v3.3",
+  "mapper": "Spatial Console v3.5",
   "steps": [
     {
       "id": "001_reset",

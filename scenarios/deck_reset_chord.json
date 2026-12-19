@@ -1,10 +1,10 @@
 {
   "schema": "easysmx-x15-scenario/1",
   "name": "deck_reset_chord",
-  "description": "Move HiEq, MidEq, LoEq, Filter, Gain, Rate, and Vol on Deck 1, then LB+RB+R3 resets that deck. Releasing the bumpers keeps the cursor on Gain D1 (zero mirror jump).",
+  "description": "Move HiEq, MidEq, LoEq, Filter, Gain, Rate, and Vol on Deck 1, then LB+RB+R3 resets the six deck knobs and leaves Gain (CC 1) where it is. Releasing the bumpers keeps the cursor on Gain D1 (zero mirror jump).",
   "controller": "EasySMX-X15",
   "sock": "/tmp/easysmx-x15-sim.sock",
-  "mapper": "Spatial Console v3.3",
+  "mapper": "Spatial Console v3.5",
   "steps": [
     {
       "id": "001_reset",
@@ -1115,7 +1115,7 @@
           "rt": 0.0
         }
       },
-      "expected_notes": "LB+RB+R3 rising edge while both bumpers are held. Deck 1 reset: HiEq, MidEq, LoEq, Filter, Gain, and Rate return to 64, Vol returns to 100. Cursor remains on Gain D1."
+      "expected_notes": "LB+RB+R3 rising edge while both bumpers are held. Deck 1 reset: HiEq, MidEq, LoEq, Filter, and Rate return to 64, Vol returns to 100. Gain (CC 1) stays at the moved value and is not emitted. Cursor remains on Gain D1."
     },
     {
       "id": "038_chord_release",

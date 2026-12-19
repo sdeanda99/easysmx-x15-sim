@@ -5,14 +5,15 @@ Wire contract (shared with the core daemon and the scenario player):
   Unix stream socket /tmp/easysmx-x15-sim.sock, one JSON object per line.
   UDP telemetry JSON to 127.0.0.1:45822.
 
-The DJ invariants follow Spatial Console v3.3 in the sibling project
-/home/slientbob/Projects/xbox-dj-midi (37-node LateNight graph).
+The DJ invariants follow Spatial Console v3.5 in the sibling project
+/home/slientbob/Projects/xbox-dj-midi (45-node LateNight graph).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import random
 import re
@@ -42,11 +43,18 @@ MODES = ("dongle_24g", "bluetooth", "usb_c")
 LAYOUTS = ("pc_xinput", "switch")
 FAULTS = ("none", "usbc_rumble_loop", "disconnect")
 COMMANDS = ("set", "press", "mode", "layout", "fault", "remap", "reset", "state", "turbo", "rgb")
-# Cue + hotcues are the holdable notes that must never stick after release.
-HOLDABLE_NOTES = (37, 39, 40, 41, 42)
-# Ultimate active-deck reset: EQ/filter/gain/rate -> 64, Volume -> 100.
-DECK_RESET_CC = {1: 64, 2: 64, 3: 64, 4: 64, 5: 64, 7: 100, 10: 64}
-HOTCUE_CLEAR_NOTES = (51, 52, 53, 54)
+# Cue + hotcues 1-8 are the holdable notes that must never stick after release.
+# Hotcues 5-8 activate as notes 57..60.
+HOLDABLE_NOTES = (37, 39, 40, 41, 42, 57, 58, 59, 60)
+# Ultimate active-deck reset: EQ/filter/rate -> 64, Volume -> 100.
+# Gain (CC 1) is preserved and must not appear in the burst.
+DECK_RESET_CC = {2: 64, 3: 64, 4: 64, 5: 64, 7: 100, 10: 64}
+# HC1..4 clear as 51..54. HC5..8 clear as 61..64 (not contiguous).
+HOTCUE_CLEAR_NOTES = (51, 52, 53, 54, 61, 62, 63, 64)
+# Bumper scratch: engage outside this radius, keep tracking down to the release radius.
+SCRATCH_ENGAGE_RADIUS = 0.45
+SCRATCH_RELEASE_RADIUS = 0.35
+SCRATCH_TICKS_PER_RAD = 128.0 / (2.0 * math.pi)
 HALL_STICK_RAW = (-32768, 32767)
 HALL_TRIGGER_RAW = (0, 32767)
 
@@ -187,8 +195,35 @@ def stuck_note_issues(events: Iterable[dict], notes: Optional[Iterable[int]] = N
     return issues
 
 
+def _reset_slice(window: list[dict], start: int) -> Optional[dict[int, int]]:
+    """Controllers from start through the first complete 6-CC reset, or None.
+
+    The slice stops before Gain (CC 1). A slice that begins immediately after
+    CC 1 is not a separate burst: that CC 1 belongs to the burst and rejects it.
+    """
+    if start > 0 and int(window[start - 1]["data1"]) == 1:
+        return None
+    got: dict[int, int] = {}
+    for ev in window[start:]:
+        cc = int(ev["data1"])
+        if cc == 1:
+            return None
+        got[cc] = int(ev["data2"])
+        if set(got) == set(DECK_RESET_CC) and all(
+            got.get(want) == val for want, val in DECK_RESET_CC.items()
+        ):
+            return got
+    return None
+
+
 def find_ultimate_resets(events: list[dict]) -> list[dict]:
-    """Contiguous same-channel CC runs that force all 7 deck knobs, Volume at 100."""
+    """Same-channel CC runs that force the 6 deck knobs, Volume at 100.
+
+    Gain (CC 1) is not part of the reset. A run whose map includes CC 1 is
+    rejected, including a 6-CC suffix that starts on the event after CC 1.
+    An earlier Gain move can still precede the reset when other CCs sit
+    between that Gain event and the 6-CC slice.
+    """
     found = []
     i = 0
     n = len(events)
@@ -206,15 +241,26 @@ def find_ultimate_resets(events: list[dict]) -> list[dict]:
         got: dict[int, int] = {}
         for ev in window:
             got[int(ev["data1"])] = int(ev["data2"])
-        if all(got.get(cc) == val for cc, val in DECK_RESET_CC.items()):
+        if 1 not in got and all(got.get(cc) == val for cc, val in DECK_RESET_CC.items()):
             found.append({"channel": ch, "index": i, "count": len(window), "values": got})
+        else:
+            for start in range(len(window)):
+                slice_got = _reset_slice(window, start)
+                if slice_got is not None:
+                    found.append({
+                        "channel": ch,
+                        "index": i + start,
+                        "count": len(slice_got),
+                        "values": slice_got,
+                    })
+                    break
         i = j if j > i else i + 1
     return found
 
 
 def hotcue_clear_issues(events: list[dict], require_all: bool = False,
                         channel: Optional[int] = None) -> list[str]:
-    """Notes 51-54 are one-shot clear pulses: NoteOn count must equal NoteOff count."""
+    """Notes 51-54 and 61-64 are one-shot clear pulses: NoteOn count must equal NoteOff count."""
     issues = []
     channels = (channel,) if channel is not None else (0, 1)
     seen = 0
@@ -235,7 +281,7 @@ def hotcue_clear_issues(events: list[dict], require_all: bool = False,
             if ons < 1:
                 issues.append(f"missing R3 hotcue clear note {note}")
     elif seen < 1:
-        issues.append("no R3 hotcue clear notes 51-54 in the capture")
+        issues.append("no R3 hotcue clear notes 51-54 or 61-64 in the capture")
     return issues
 
 
@@ -286,9 +332,9 @@ def _named_checks(rows: list[dict], pred: Callable[[str], bool]) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Spec mapper (Spatial Console v3.3). Used to score scripted motifs and to
-# shrink a controller sequence when an invariant fails. The C++ mapper in
-# xbox-dj-midi remains the implementation under test via ctest / --self-test.
+# Spec mapper (Spatial Console v3.5, 45 nodes). Used to score scripted motifs
+# and to shrink a controller sequence when an invariant fails. The C++ mapper
+# in xbox-dj-midi remains the implementation under test via ctest / --self-test.
 # ---------------------------------------------------------------------------
 
 def _node(name, deck, knob, ch, cc, note, default, horizontal, up, down, left, right, mirror):
@@ -303,11 +349,11 @@ def _node(name, deck, knob, ch, cc, note, default, horizontal, up, down, left, r
 NODES = {
     n["name"]: n for n in (
         _node("D1_CUE", 1, False, 0, 0, 37, 0, False, None, "D1_PLAY", None, "D1_START", "D2_CUE"),
-        _node("D1_PLAY", 1, False, 0, 0, 36, 0, False, "D1_CUE", None, None, "D1_START", "D2_PLAY"),
-        _node("D1_HC1", 1, False, 0, 0, 39, 0, False, None, "D1_PLAY", "D1_START", "D1_HC2", "D2_HC1"),
-        _node("D1_HC2", 1, False, 0, 0, 40, 0, False, None, "D1_PLAY", "D1_HC1", "D1_HC3", "D2_HC2"),
-        _node("D1_HC3", 1, False, 0, 0, 41, 0, False, None, "D1_PLAY", "D1_HC2", "D1_HC4", "D2_HC3"),
-        _node("D1_HC4", 1, False, 0, 0, 42, 0, False, "D1_SYNC", "D1_PLAY", "D1_HC3", "D1_RATE", "D2_HC4"),
+        _node("D1_PLAY", 1, False, 0, 0, 36, 0, False, "D1_CUE", None, None, "D1_HC5", "D2_PLAY"),
+        _node("D1_HC1", 1, False, 0, 0, 39, 0, False, None, "D1_HC5", "D1_START", "D1_HC2", "D2_HC1"),
+        _node("D1_HC2", 1, False, 0, 0, 40, 0, False, None, "D1_HC6", "D1_HC1", "D1_HC3", "D2_HC2"),
+        _node("D1_HC3", 1, False, 0, 0, 41, 0, False, None, "D1_HC7", "D1_HC2", "D1_HC4", "D2_HC3"),
+        _node("D1_HC4", 1, False, 0, 0, 42, 0, False, "D1_SYNC", "D1_HC8", "D1_HC3", "D1_RATE", "D2_HC4"),
         _node("D1_SYNC", 1, False, 0, 0, 38, 0, False, None, "D1_RATE", "D1_HC4", "D1_EQ_HIGH", "D2_SYNC"),
         _node("D1_RATE", 1, True, 0, 10, 0, 64, False, "D1_SYNC", "D1_PLAY", "D1_HC4", "D1_EQ_MID", "D2_RATE"),
         _node("D1_EQ_HIGH", 1, True, 0, 2, 0, 64, False, None, "D1_EQ_MID", "D1_SYNC", "D1_GAIN", "D2_EQ_HIGH"),
@@ -330,15 +376,23 @@ NODES = {
         _node("MASTER_HEAD", 0, True, 2, 2, 0, 64, False, "MASTER_MAIN", None, "D2_EQ_LOW", "MASTER_HMIX", "MASTER_HEAD"),
         _node("MASTER_HMIX", 0, True, 2, 5, 0, 64, True, "MASTER_BAL", None, "MASTER_HEAD", "D2_PLAY", "MASTER_HMIX"),
         _node("D2_CUE", 2, False, 1, 0, 37, 0, False, None, "D2_PLAY", "MASTER_BAL", "D2_START", "D1_CUE"),
-        _node("D2_PLAY", 2, False, 1, 0, 36, 0, False, "D2_CUE", None, "MASTER_HMIX", "D2_START", "D1_PLAY"),
-        _node("D2_HC1", 2, False, 1, 0, 39, 0, False, None, "D2_PLAY", "D2_START", "D2_HC2", "D1_HC1"),
-        _node("D2_HC2", 2, False, 1, 0, 40, 0, False, None, "D2_PLAY", "D2_HC1", "D2_HC3", "D1_HC2"),
-        _node("D2_HC3", 2, False, 1, 0, 41, 0, False, None, "D2_PLAY", "D2_HC2", "D2_HC4", "D1_HC3"),
-        _node("D2_HC4", 2, False, 1, 0, 42, 0, False, "D2_SYNC", "D2_PLAY", "D2_HC3", "D2_RATE", "D1_HC4"),
+        _node("D2_PLAY", 2, False, 1, 0, 36, 0, False, "D2_CUE", None, "MASTER_HMIX", "D2_HC5", "D1_PLAY"),
+        _node("D2_HC1", 2, False, 1, 0, 39, 0, False, None, "D2_HC5", "D2_START", "D2_HC2", "D1_HC1"),
+        _node("D2_HC2", 2, False, 1, 0, 40, 0, False, None, "D2_HC6", "D2_HC1", "D2_HC3", "D1_HC2"),
+        _node("D2_HC3", 2, False, 1, 0, 41, 0, False, None, "D2_HC7", "D2_HC2", "D2_HC4", "D1_HC3"),
+        _node("D2_HC4", 2, False, 1, 0, 42, 0, False, "D2_SYNC", "D2_HC8", "D2_HC3", "D2_RATE", "D1_HC4"),
         _node("D2_SYNC", 2, False, 1, 0, 38, 0, False, None, "D2_RATE", "D2_HC4", None, "D1_SYNC"),
         _node("D2_RATE", 2, True, 1, 10, 0, 64, False, "D2_SYNC", "D2_PLAY", "D2_HC4", None, "D1_RATE"),
         _node("D1_START", 1, False, 0, 0, 50, 0, False, "D1_CUE", "D1_PLAY", "D1_PLAY", "D1_HC1", "D2_START"),
         _node("D2_START", 2, False, 1, 0, 50, 0, False, "D2_CUE", "D2_PLAY", "D2_PLAY", "D2_HC1", "D1_START"),
+        _node("D1_HC5", 1, False, 0, 0, 57, 0, False, "D1_HC1", None, "D1_PLAY", "D1_HC6", "D2_HC5"),
+        _node("D1_HC6", 1, False, 0, 0, 58, 0, False, "D1_HC2", None, "D1_HC5", "D1_HC7", "D2_HC6"),
+        _node("D1_HC7", 1, False, 0, 0, 59, 0, False, "D1_HC3", None, "D1_HC6", "D1_HC8", "D2_HC7"),
+        _node("D1_HC8", 1, False, 0, 0, 60, 0, False, "D1_HC4", None, "D1_HC7", "D1_RATE", "D2_HC8"),
+        _node("D2_HC5", 2, False, 1, 0, 57, 0, False, "D2_HC1", None, "D2_PLAY", "D2_HC6", "D1_HC5"),
+        _node("D2_HC6", 2, False, 1, 0, 58, 0, False, "D2_HC2", None, "D2_HC5", "D2_HC7", "D1_HC6"),
+        _node("D2_HC7", 2, False, 1, 0, 59, 0, False, "D2_HC3", None, "D2_HC6", "D2_HC8", "D1_HC7"),
+        _node("D2_HC8", 2, False, 1, 0, 60, 0, False, "D2_HC4", None, "D2_HC7", "D2_RATE", "D1_HC8"),
     )
 }
 
@@ -400,6 +454,14 @@ class SpecMapper:
         self.lb_held = False
         self.rb_held = False
         self.bumper_chord = False
+        self.lb_used = False
+        self.rb_used = False
+        self.library_mode = False
+        self.scratch_deck = 0
+        self.scratch_stick = 0
+        self.scratch_angle_valid = False
+        self.scratch_last_angle = 0.0
+        self.scratch_accum = 0.0
         self.knobs: dict[tuple[int, int], dict] = {}
         self.last_event = ""
         for node in NODES.values():
@@ -472,9 +534,84 @@ class SpecMapper:
         self._set_focus(target)
 
     def _hotcue_index(self, name: str) -> Optional[int]:
+        """0-based hotcue index. HC1 -> 0 ... HC8 -> 7."""
         if name.startswith("D1_HC") or name.startswith("D2_HC"):
             return int(name[-1]) - 1
         return None
+
+    def _mark_override_used(self, ovr: int) -> None:
+        if ovr == 1:
+            self.lb_used = True
+        elif ovr == 2:
+            self.rb_used = True
+
+    def _end_scratch(self, out: list[dict]) -> None:
+        if self.scratch_deck == 0:
+            return
+        out.append({
+            "type": "note_off", "ch": self.scratch_deck - 1, "data1": 56, "data2": 0,
+        })
+        self.scratch_deck = 0
+        self.scratch_stick = 0
+        self.scratch_angle_valid = False
+        self.scratch_accum = 0.0
+
+    def _apply_circular_scratch(self, pad: Pad, ovr: int, out: list[dict]) -> None:
+        """LB/RB plus a stick past the engage radius. CCW is forward (CC 11 > 64)."""
+        r_l = math.hypot(pad.leftx, pad.lefty)
+        r_r = math.hypot(pad.rightx, pad.righty)
+        if self.scratch_deck != 0 and self.scratch_deck != ovr:
+            self._end_scratch(out)
+
+        def stick_xy(stick: int) -> tuple[float, float]:
+            if stick == 1:
+                return float(pad.leftx), float(pad.lefty)
+            return float(pad.rightx), float(pad.righty)
+
+        if self.scratch_deck == 0:
+            if r_l >= SCRATCH_ENGAGE_RADIUS or r_r >= SCRATCH_ENGAGE_RADIUS:
+                self.scratch_stick = 2 if r_r > r_l else 1
+                self.scratch_deck = ovr
+                self._mark_override_used(ovr)
+                sx, sy = stick_xy(self.scratch_stick)
+                self.scratch_last_angle = math.atan2(sy, sx)
+                self.scratch_angle_valid = True
+                self.scratch_accum = 0.0
+                out.append({"type": "note_on", "ch": ovr - 1, "data1": 56, "data2": 127})
+                self.last_event = "SCRATCH D2" if ovr == 2 else "SCRATCH D1"
+            return
+
+        sr = r_l if self.scratch_stick == 1 else r_r
+        if sr < SCRATCH_RELEASE_RADIUS:
+            self.scratch_angle_valid = False
+            self.scratch_accum = 0.0
+            other = 2 if self.scratch_stick == 1 else 1
+            other_r = r_l if other == 1 else r_r
+            if other_r >= SCRATCH_ENGAGE_RADIUS:
+                self.scratch_stick = other
+                sx, sy = stick_xy(self.scratch_stick)
+                self.scratch_last_angle = math.atan2(sy, sx)
+                self.scratch_angle_valid = True
+            return
+
+        sx, sy = stick_xy(self.scratch_stick)
+        theta = math.atan2(sy, sx)
+        if not self.scratch_angle_valid:
+            self.scratch_last_angle = theta
+            self.scratch_angle_valid = True
+            self.scratch_accum = 0.0
+            return
+        # (-pi, pi]. CCW (dtheta < 0) is forward; CW is rewind.
+        dtheta = math.remainder(theta - self.scratch_last_angle, 2.0 * math.pi)
+        self.scratch_accum += (-dtheta) * SCRATCH_TICKS_PER_RAD
+        delta = int(math.trunc(self.scratch_accum))
+        if delta != 0:
+            self.scratch_accum -= float(delta)
+            delta = max(-63, min(63, delta))
+            out.append({
+                "type": "cc", "ch": ovr - 1, "data1": 11, "data2": 64 + delta,
+            })
+        self.scratch_last_angle = theta
 
     def update(self, pad: Pad, dt_ms: int = 20) -> list[dict]:
         out: list[dict] = []
@@ -486,20 +623,22 @@ class SpecMapper:
         if pad.lb and pad.rb:
             self.bumper_chord = True
         if (not pad.lb) and self.lb_held:
-            if (not pad.rb) and (not self.bumper_chord):
+            if (not self.lb_used) and (not pad.rb) and (not self.bumper_chord):
                 node = NODES[self.focus]
                 if node["deck"] == 2 and node["mirror"]:
                     self._set_focus(node["mirror"])
                 elif node["deck"] == 0:
                     self._set_focus("D1_VOL")
+            self.lb_used = False
         self.lb_held = bool(pad.lb)
         if (not pad.rb) and self.rb_held:
-            if (not pad.lb) and (not self.bumper_chord):
+            if (not self.rb_used) and (not pad.lb) and (not self.bumper_chord):
                 node = NODES[self.focus]
                 if node["deck"] == 1 and node["mirror"]:
                     self._set_focus(node["mirror"])
                 elif node["deck"] == 0:
                     self._set_focus("D2_VOL")
+            self.rb_used = False
         self.rb_held = bool(pad.rb)
         if (not pad.lb) and (not pad.rb):
             self.bumper_chord = False
@@ -522,7 +661,23 @@ class SpecMapper:
             self.nav_timer_ms = 0
         self.prev["x"] = bool(pad.x)
 
-        if self.x_held:
+        # Exactly one bumper freezes navigation and knob turns so a stick can
+        # scratch that deck. X loop sizing takes priority and ends scratch.
+        # Both bumpers (the reset chord) never scratch.
+        ovr = 1 if pad.lb and not pad.rb else 2 if pad.rb and not pad.lb else 0
+        scratch_gate = ovr != 0 and not self.library_mode and not self.x_held
+        if scratch_gate:
+            self.nav_active = False
+            self.nav_axis = 0
+            self.nav_sign = 0
+            self.nav_timer_ms = 0
+            self.loop_sign = 0
+            self.loop_timer_ms = 0
+            self._apply_circular_scratch(pad, ovr, out)
+        else:
+            self._end_scratch(out)
+
+        if not scratch_gate and self.x_held:
             if pad.lefty < -self.nav_threshold:
                 sign = -1
             elif pad.lefty > self.nav_threshold:
@@ -543,7 +698,7 @@ class SpecMapper:
                     self._emit_loop_size(out, self.loop_sign)
                     self.loop_timer_ms += self.nav_repeat_ms
                     guard += 1
-        else:
+        elif not scratch_gate:
             ax = abs(pad.leftx)
             ay = abs(pad.lefty)
             axis = 0
@@ -573,7 +728,7 @@ class SpecMapper:
                     guard += 1
 
         node = NODES[self.focus]
-        if node["knob"]:
+        if (not scratch_gate) and node["knob"]:
             if node["horizontal"]:
                 d = float(pad.rightx) if abs(pad.rightx) >= self.deadzone else -float(pad.righty)
             else:
@@ -604,7 +759,11 @@ class SpecMapper:
         if pad.dpad_right and not self.prev["dpad_right"]:
             self._set_focus("D2_PLAY" if self.active_deck == 2 else "D1_PLAY")
         if pad.l3 and not self.prev["l3"]:
-            self._set_focus("D2_HC1" if self.active_deck == 2 else "D1_HC1")
+            # Rising-edge L3 jumps to Hotcue 1. It does not scratch.
+            if ovr != 0:
+                self._mark_override_used(ovr)
+            elif not self.library_mode:
+                self._set_focus("D2_HC1" if self.active_deck == 2 else "D1_HC1")
         if pad.back and not self.prev["back"]:
             self._set_focus("D2_FILTER" if self.active_deck == 2 else "D1_FILTER")
         if pad.start and not self.prev["start"]:
@@ -624,6 +783,7 @@ class SpecMapper:
         if pad.r3 and not self.prev["r3"]:
             if pad.lb and pad.rb:
                 self.bumper_chord = True
+                self._end_scratch(out)
                 ch = self.active_deck - 1
                 for cc, default in DECK_RESET_CC.items():
                     slot = self.knobs[(ch, cc)]
@@ -631,7 +791,10 @@ class SpecMapper:
                     slot["sent"] = int(default)
                     out.append({"type": "cc", "ch": ch, "data1": cc, "data2": int(default)})
                 self.last_event = "RESET D2" if self.active_deck == 2 else "RESET D1"
-            else:
+            elif ovr != 0:
+                # A single bumper consumes R3. LB+RB+R3 is the only chord, and it never scratches.
+                self._mark_override_used(ovr)
+            elif not self.library_mode:
                 cur = NODES[self.focus]
                 hc = self._hotcue_index(cur["name"])
                 if cur["knob"]:
@@ -640,7 +803,8 @@ class SpecMapper:
                     slot["sent"] = int(cur["default"])
                     out.append({"type": "cc", "ch": cur["ch"], "data1": cur["cc"], "data2": int(cur["default"])})
                 elif hc is not None:
-                    note = 51 + hc
+                    # HC1..4 -> 51..54. HC5..8 -> 61..64.
+                    note = (51 + hc) if hc < 4 else (57 + hc)
                     out.append({"type": "note_on", "ch": cur["ch"], "data1": note, "data2": 127})
                     out.append({"type": "note_off", "ch": cur["ch"], "data1": note, "data2": 0})
                     self.last_event = f"CLR HC{hc + 1}"
@@ -680,7 +844,7 @@ def _neutral() -> Pad:
 
 
 def motif_rapid_cue_hotcue() -> list[Pad]:
-    """Rapid A press/release on Cue and Hc1..Hc4, plus a mid-hold mirror jump."""
+    """Rapid A press/release on Cue and Hc1..Hc8, plus a mid-hold mirror jump."""
     frames: list[Pad] = []
     cur = _neutral()
     # L3 -> Hc1, then walk left/up to Cue.
@@ -713,16 +877,36 @@ def motif_rapid_cue_hotcue() -> list[Pad]:
         if hop < 3:
             frames.append(_edge(_neutral(), leftx=1.0))
             frames.append(_neutral())
+    # HC4 down into the second row, then left across Hc8..Hc5 (notes 60..57).
+    frames.append(_edge(_neutral(), lefty=1.0))
+    frames.append(_neutral())
+    for hop in range(4):
+        for _ in range(4):
+            frames.append(_edge(_neutral(), a=True))
+            frames.append(_neutral())
+        if hop < 3:
+            frames.append(_edge(_neutral(), leftx=-1.0))
+            frames.append(_neutral())
     return frames
 
 
 def motif_ultimate_reset() -> list[Pad]:
-    """Lower Volume, then LB+RB+R3. Bumper release must not mirror-jump."""
+    """Raise Gain, lower Volume, then LB+RB+R3. Gain must stay put."""
     frames = []
     frames.append(_edge(_neutral(), dpad_left=True))  # M1 -> Volume
     frames.append(_neutral())
+    frames.append(_edge(_neutral(), lefty=-1.0))  # Vol up -> Gain
+    frames.append(_neutral())
+    for _ in range(6):
+        frames.append(_edge(_neutral(), righty=-1.0))  # stick up raises Gain off 64
+    frames.append(_neutral())
+    frames.append(_edge(_neutral(), lefty=1.0))  # back down to Volume
+    frames.append(_neutral())
     for _ in range(8):
         frames.append(_edge(_neutral(), righty=1.0))  # stick down lowers Volume
+    # A library pulse is not a deck CC. It splits the Gain/Volume run from the reset burst.
+    frames.append(_edge(_neutral(), dpad_up=True))
+    frames.append(_neutral())
     frames.append(_edge(_neutral(), lb=True, rb=True))
     frames.append(_edge(_neutral(), lb=True, rb=True, r3=True))
     frames.append(_edge(_neutral(), lb=True, rb=True, r3=True))  # held: no second burst
@@ -749,7 +933,7 @@ def motif_m1_volume() -> list[Pad]:
 
 
 def motif_hotcue_clear() -> list[Pad]:
-    """R3 on Hc1..Hc4 of both decks emits notes 51..54."""
+    """R3 on Hc1..Hc8 of both decks emits notes 51..54 and 61..64."""
     frames = []
     frames.append(_edge(_neutral(), l3=True))
     frames.append(_neutral())
@@ -759,8 +943,8 @@ def motif_hotcue_clear() -> list[Pad]:
         if hop < 3:
             frames.append(_edge(_neutral(), leftx=1.0))
             frames.append(_neutral())
-    # Hc4 deck 1 mirrors to Hc4 deck 2.
-    frames.append(_edge(_neutral(), rb=True))
+    # HC4 down to HC8, then left across HC7..HC5.
+    frames.append(_edge(_neutral(), lefty=1.0))
     frames.append(_neutral())
     for hop in range(4):
         frames.append(_edge(_neutral(), r3=True))
@@ -768,6 +952,48 @@ def motif_hotcue_clear() -> list[Pad]:
         if hop < 3:
             frames.append(_edge(_neutral(), leftx=-1.0))
             frames.append(_neutral())
+    # D1_HC5 mirrors to D2_HC5. Sticks stay centered so this tap does not scratch.
+    frames.append(_edge(_neutral(), rb=True))
+    frames.append(_neutral())
+    for hop in range(4):
+        frames.append(_edge(_neutral(), r3=True))
+        frames.append(_neutral())
+        if hop < 3:
+            frames.append(_edge(_neutral(), leftx=1.0))
+            frames.append(_neutral())
+    # D2_HC8 up to D2_HC4, then left across HC3..HC1.
+    frames.append(_edge(_neutral(), lefty=-1.0))
+    frames.append(_neutral())
+    for hop in range(4):
+        frames.append(_edge(_neutral(), r3=True))
+        frames.append(_neutral())
+        if hop < 3:
+            frames.append(_edge(_neutral(), leftx=-1.0))
+            frames.append(_neutral())
+    return frames
+
+
+def motif_bumper_scratch() -> list[Pad]:
+    """RB plus a circular right stick scratches deck 2. L3 then jumps to Hc1."""
+    frames = []
+    radius = 0.8
+    step = 0.3
+    frames.append(_edge(_neutral(), rb=True, rightx=radius, righty=0.0))
+    theta = -step  # CCW: dtheta < 0, forward, CC 11 > 64
+    frames.append(_edge(
+        _neutral(), rb=True,
+        rightx=radius * math.cos(theta), righty=radius * math.sin(theta),
+    ))
+    theta = 0.0  # CW back to the start, rewind, CC 11 < 64
+    frames.append(_edge(
+        _neutral(), rb=True,
+        rightx=radius * math.cos(theta), righty=radius * math.sin(theta),
+    ))
+    frames.append(_neutral())  # bumper release: NoteOff 56, no mirror
+    frames.append(_edge(_neutral(), l3=True))  # rising edge jumps to Hc1, no scratch
+    frames.append(_neutral())
+    frames.append(_edge(_neutral(), r3=True))  # rising edge clears Hc1, no scratch
+    frames.append(_neutral())
     return frames
 
 
@@ -870,7 +1096,7 @@ def _apply_paddle(pad: Pad, buttons: dict, remap: dict) -> None:
 
 
 def run_spec_invariants() -> list[OracleResult]:
-    """The five DJ invariants, scored on the v3.3 motif sequences."""
+    """DJ invariants scored on the v3.5 motif sequences."""
     started = time.perf_counter()
     results = []
 
@@ -884,10 +1110,10 @@ def run_spec_invariants() -> list[OracleResult]:
     results.append(_result(
         "invariant: no stuck NoteOn on rapid A/HC/Cue release",
         "fail" if issues else "pass",
-        "holdable notes 37/39-42 closed; NoteOff stayed on the pressed channel"
+        "holdable notes 37/39-42/57-60 closed; NoteOff stayed on the pressed channel"
         if not issues else "; ".join(issues[:8]),
-        "Pair every Cue/Hotcue NoteOn with a NoteOff on the channel that was pressed, "
-        "including when LB/RB mirrors the cursor before release. See Mapper::update_hold.",
+        "Pair every Cue/Hotcue NoteOn (37, 39-42, 57-60) with a NoteOff on the channel "
+        "that was pressed, including when LB/RB mirrors the cursor before release.",
         None if not issues else scenario_from_pads("repro-stuck-noteon", motif_rapid_cue_hotcue()),
         {"events": len(events), "focus": mapper.focus},
         started,
@@ -897,30 +1123,33 @@ def run_spec_invariants() -> list[OracleResult]:
     mapper, events, _x = _play(motif_ultimate_reset())
     bursts = find_ultimate_resets(events)
     problems = []
+    gain = mapper.knob_value(0, 1)
     if not bursts:
-        problems.append("LB+RB+R3 did not force the 7 deck CCs (Volume 100 missing)")
+        problems.append("LB+RB+R3 did not force the 6 deck CCs (Volume 100 missing, or Gain CC 1 was emitted)")
     else:
-        if not any(b["channel"] == 0 and b["values"].get(7) == 100 for b in bursts):
-            problems.append(f"Volume CC 7 was not forced to 100 (bursts={bursts})")
+        if not any(b["channel"] == 0 and b["values"].get(7) == 100 and 1 not in b["values"] for b in bursts):
+            problems.append(f"Volume CC 7 was not forced to 100 without Gain (bursts={bursts})")
     if mapper.focus != "D1_VOL":
         problems.append(f"mirror jump was not suppressed, focus={mapper.focus}")
     if mapper.active_deck != 1:
         problems.append(f"active deck changed to {mapper.active_deck}")
-    if mapper.knob_value(0, 7) != 100 or any(mapper.knob_value(0, cc) != 64 for cc in (1, 2, 3, 4, 5, 10)):
+    if gain == 64 or mapper.knob_value(0, 7) != 100 or any(
+        mapper.knob_value(0, cc) != 64 for cc in (2, 3, 4, 5, 10)
+    ):
         problems.append(
             "latched knobs "
             + " ".join(f"{cc}={mapper.knob_value(0, cc)}" for cc in (1, 2, 3, 4, 5, 7, 10))
         )
-    # Held R3 must not emit a second 7-CC burst.
+    # Held R3 must not emit a second 6-CC burst.
     if len(bursts) != 1:
         problems.append(f"expected exactly one reset burst, saw {len(bursts)}")
     results.append(_result(
-        "invariant: LB+RB+R3 resets 7 CCs including Volume 100, no mirror jump",
+        "invariant: LB+RB+R3 resets 6 CCs, preserves Gain, no mirror jump",
         "fail" if problems else "pass",
-        "one burst CC 1/2/3/4/5/10=64 and CC 7=100 on deck 1; focus stayed Vol D1"
+        f"one burst CC 2/3/4/5/10=64 and CC 7=100 on deck 1; Gain CC 1 stayed {gain}; focus stayed Vol D1"
         if not problems else "; ".join(problems),
-        "On LB+RB+R3 rising edge, force-emit the seven active-deck CCs (Volume default 100) "
-        "and latch bumper_chord so neither bumper release mirror-jumps.",
+        "On LB+RB+R3 rising edge, force-emit the six active-deck CCs (Volume default 100) "
+        "and leave Gain (CC 1) unsent. Latch bumper_chord so neither bumper release mirror-jumps.",
         None if not problems else scenario_from_pads("repro-ultimate-reset", motif_ultimate_reset()),
         {"focus": mapper.focus, "bursts": bursts, "event": mapper.last_event},
         started,
@@ -978,12 +1207,12 @@ def run_spec_invariants() -> list[OracleResult]:
         if notes:
             issues.append(f"R3 on Cue emitted {notes[:4]}")
     results.append(_result(
-        "invariant: R3 hotcue clear notes 51-54",
+        "invariant: R3 hotcue clear notes 51-54 and 61-64",
         "fail" if issues else "pass",
-        "Hc1..Hc4 on both decks emitted paired notes 51-54; R3 on Cue was silent"
+        "Hc1..Hc8 on both decks emitted paired notes 51-54 and 61-64; R3 on Cue was silent"
         if not issues else "; ".join(issues[:8]),
-        "R3 on a focused Hc1..Hc4 emits NoteOn+NoteOff of notes 51..54 on that deck channel. "
-        "R3 on any other button emits nothing. LB+RB+R3 stays on the 7-knob reset path.",
+        "R3 on a focused Hc1..Hc4 emits notes 51..54. R3 on Hc5..Hc8 emits notes 61..64. "
+        "R3 on any other button emits nothing. LB+RB+R3 stays on the 6-knob reset path and does not touch Gain.",
         None if not issues else scenario_from_pads("repro-hotcue-clear", motif_hotcue_clear()),
         {"last_event": mapper.last_event, "events": len(events)},
         started,
@@ -1009,6 +1238,60 @@ def run_spec_invariants() -> list[OracleResult]:
         "x_used_for_loop. The X release must then skip Track Load note 44. The cursor stays put.",
         None if not issues else scenario_from_pads("repro-x-hold-load", motif_x_hold_loop()),
         {"focus": mapper.focus, "doubles": doubles, "halves": halves},
+        started,
+    ))
+
+    started = time.perf_counter()
+    mapper, events, _x = _play(motif_bumper_scratch())
+    issues = stuck_note_issues(events, notes=(56,), channels=(0, 1))
+    note_on = [e for e in events if e["type"] == "note_on" and e["data1"] == 56]
+    note_off = [e for e in events if e["type"] == "note_off" and e["data1"] == 56]
+    cc11 = [e for e in events if e["type"] == "cc" and e["data1"] == 11]
+    if len(note_on) != 1 or note_on[0]["ch"] != 1:
+        issues.append(f"expected one deck-2 scratch NoteOn 56, saw {note_on[:3]}")
+    if len(note_off) != 1 or note_off[0]["ch"] != 1:
+        issues.append(f"expected one deck-2 scratch NoteOff 56, saw {note_off[:3]}")
+    if not any(e["ch"] == 1 and e["data2"] > 64 for e in cc11):
+        issues.append(f"CCW scratch did not emit CC 11 > 64 ({[e['data2'] for e in cc11]})")
+    if not any(e["ch"] == 1 and e["data2"] < 64 for e in cc11):
+        issues.append(f"CW scratch did not emit CC 11 < 64 ({[e['data2'] for e in cc11]})")
+    if mapper.focus != "D1_HC1":
+        issues.append(f"L3 did not land on Hc1, focus={mapper.focus}")
+    if mapper.scratch_deck != 0:
+        issues.append(f"scratch still engaged on deck {mapper.scratch_deck}")
+    clears = [e for e in events if e["type"] == "note_on" and e["data1"] == 51]
+    if len(clears) != 1:
+        issues.append(f"rising R3 on Hc1 should clear note 51 once, saw {len(clears)}")
+    # Both bumpers plus a stick on the rim must not scratch. L3/R3 alone must not either.
+    both, both_events, _b = _play([
+        _edge(_neutral(), lb=True, rb=True, rightx=0.8, righty=0.0),
+        _neutral(),
+    ])
+    if any(e["data1"] == 56 for e in both_events):
+        issues.append("LB+RB engaged scratch note 56")
+    if both.scratch_deck != 0:
+        issues.append("LB+RB left scratch engaged")
+    lone, lone_events, _l = _play([
+        _edge(_neutral(), l3=True, rightx=0.8, righty=0.0),
+        _neutral(),
+        _edge(_neutral(), r3=True, rightx=0.8, righty=0.0),
+        _neutral(),
+    ])
+    if any(e["data1"] == 56 for e in lone_events):
+        issues.append("rising L3/R3 emitted scratch note 56")
+    if lone.focus != "D1_HC1":
+        issues.append(f"lone L3 focus={lone.focus}, expected D1_HC1")
+    results.append(_result(
+        "invariant: bumper scratch note 56 / CC 11; L3/R3 do not scratch",
+        "fail" if issues else "pass",
+        "RB + CCW NoteOn 56 and CC 11 > 64; CW CC 11 < 64; release NoteOff 56; L3 jumped to Hc1"
+        if not issues else "; ".join(issues[:8]),
+        "Hold exactly one of LB or RB and spin a stick past radius 0.45 to emit NoteOn 56. "
+        "CCW rotation emits CC 11 above 64 (forward); CW emits CC 11 below 64 (rewind). "
+        "Releasing the bumper emits NoteOff 56 and does not mirror. Rising-edge L3 jumps to "
+        "Hotcue 1 and rising-edge R3 clears or resets. Neither click scratches, and LB+RB never does.",
+        None if not issues else scenario_from_pads("repro-bumper-scratch", motif_bumper_scratch()),
+        {"focus": mapper.focus, "cc11": [e["data2"] for e in cc11], "event": mapper.last_event},
         started,
     ))
     return results
@@ -1898,7 +2181,7 @@ def replay_scenarios(directory: str, client: Optional[SimClient] = None) -> list
             f"scenario:{base}",
             "fail" if problems else "pass",
             f"{len(doc['steps'])} steps" + ("" if not problems else " | " + "; ".join(problems)),
-            "Replay the scenario against the socket and compare expected_notes with the v3.3 mapper. "
+            "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. "
             "Axis values in telemetry must stay inside Hall bounds.",
             doc if problems else None,
             {"steps": len(doc["steps"]), "sim": client is not None},
@@ -2196,8 +2479,24 @@ def resolve_xbox_bin(xbox_dir: str) -> str:
     return os.path.join(xbox_dir, "build", "xbox-dj-midi")
 
 
+def _xbox_subprocess_env(cmd: list[str]) -> dict[str, str]:
+    """Copy the environment. A --sim-udp launch must not let SDL grab the sim pad.
+
+    x15-sim's virtual Xbox pad is USB 045e:028e. Ignoring that id keeps
+    --sim-udp as the only gamepad source.
+    """
+    env = os.environ.copy()
+    if "--sim-udp" in cmd:
+        env["SDL_GAMECONTROLLER_IGNORE_DEVICES"] = "0x045E/0x028E"
+        env["SDL_HIDAPI_IGNORE_DEVICES"] = "0x045E/0x028E"
+    return env
+
+
 def _run(cmd: list[str], timeout: float, cwd: Optional[str] = None) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd, check=False)
+    return subprocess.run(
+        cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd, check=False,
+        env=_xbox_subprocess_env(cmd),
+    )
 
 
 def run_xbox_suite(xbox_dir: str, skip_e2e: bool = False, self_test_delay_ms: int = 10) -> list[OracleResult]:
@@ -2228,7 +2527,8 @@ def run_xbox_suite(xbox_dir: str, skip_e2e: bool = False, self_test_delay_ms: in
                 "pass" if ok else "fail",
                 _interesting_line(proc.stdout, "tests passed", "Failed") or f"exit {proc.returncode}",
                 "Fix the failing mapper assertion in tests/test_mapper.cpp. "
-                "M1->Volume, the 7-knob reset, hotcue clear, and X-hold Load suppression live there.",
+                "M1->Volume, the 6-knob reset (Gain preserved), hotcue clear, bumper scratch, "
+                "and X-hold Load suppression live there.",
                 evidence={"tail": tail, "exit": proc.returncode},
                 started=t0,
             ))
@@ -2268,9 +2568,11 @@ def _run_self_test_capture(binary: str, delay_ms: int) -> tuple[OracleResult, li
             started=started,
         ), [], [], "")
     log_handle = tempfile.NamedTemporaryFile("w+", suffix=".selftest.log", delete=False)
+    self_test_cmd = [binary, "--self-test", "--wait-subscriber-ms", "5000", "--delay-ms", str(delay_ms)]
     proc = subprocess.Popen(
-        [binary, "--self-test", "--wait-subscriber-ms", "5000", "--delay-ms", str(delay_ms)],
+        self_test_cmd,
         stdout=log_handle, stderr=subprocess.STDOUT, text=True,
+        env=_xbox_subprocess_env(self_test_cmd),
     )
     port_up = False
     deadline = time.time() + 15
@@ -2384,22 +2686,23 @@ def _run_node_mapping(xbox_dir: str, events: list[dict]) -> OracleResult:
         "pass" if ok else "fail",
         f"{passed}/{total}" + (f", {len(fails)} FAIL rows" if fails else ""),
         "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including "
-        "cue/hotcue press+release, hotcue clear 51-54, and the Volume CC.",
+        "cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, and the Volume CC.",
         evidence={"fails": fails[:8], "exit": proc.returncode, "tail": _tail(proc.stdout or "")},
         started=started,
     )
 
 
 def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[OracleResult]:
-    """Score the five invariants against the real ALSA capture and self-test rows."""
+    """Score the capture invariants against the real ALSA capture and self-test rows."""
     results = []
     if not events and not rows:
         for name in (
             "capture: no stuck NoteOn",
             "capture: ultimate reset Volume 100",
-            "capture: R3 hotcue clear 51-54",
+            "capture: R3 hotcue clear 51-54 and 61-64",
             "capture: X-hold suppresses Track Load",
             "capture: M1 volume zone (self-test/ctest evidence)",
+            "capture: bumper scratch note 56 / CC 11",
         ):
             results.append(_result(name, "skip", "self-test capture unavailable",
                                    "Re-run --self-test with aseqdump attached."))
@@ -2416,7 +2719,7 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
         "fail" if issues else "pass",
         "cue/hotcue NoteOn balances to NoteOff across the ALSA capture"
         if not issues else "; ".join(issues[:6]),
-        "Fix hold tracking so every Cue (37) and Hotcue (39-42) NoteOn has a NoteOff "
+        "Fix hold tracking so every Cue (37) and Hotcue (39-42, 57-60) NoteOn has a NoteOff "
         "on the original channel. Self-test rows containing 'NoteOff' must PASS.",
         evidence={"noteoff_rows": len(noteoff_rows)},
     ))
@@ -2424,8 +2727,8 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
     bursts = find_ultimate_resets(events) if events else []
     p7c = _named_checks(rows, lambda name: name.startswith("P7c"))
     problems = []
-    if events and not any(b["values"].get(7) == 100 for b in bursts):
-        problems.append("capture has no 7-CC reset burst with Volume 100")
+    if events and not any(b["values"].get(7) == 100 and 1 not in b["values"] for b in bursts):
+        problems.append("capture has no 6-CC reset burst with Volume 100 and Gain CC 1 absent")
     if p7c and any(not row["ok"] for row in p7c):
         problems.append("P7c self-test row failed")
     if not p7c and rows:
@@ -2433,22 +2736,23 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
     results.append(_result(
         "capture: ultimate reset Volume 100",
         "fail" if problems else "pass",
-        "ALSA capture contains the 7-CC burst including CC 7 = 100 and P7c passed"
+        "ALSA capture contains the 6-CC burst including CC 7 = 100, Gain CC 1 is absent, and P7c passed"
         if not problems else "; ".join(problems),
-        "LB+RB+R3 must force-emit CC 1,2,3,4,5,10 = 64 and CC 7 = 100, and P7c must PASS "
-        "(mirror jump suppressed, focus unchanged).",
+        "LB+RB+R3 must force-emit CC 2,3,4,5,10 = 64 and CC 7 = 100 without emitting Gain CC 1. "
+        "P7c must PASS (mirror jump suppressed, focus unchanged, planted Gain kept).",
         evidence={"bursts": len(bursts), "p7c": [row["line"] for row in p7c][:2]},
     ))
 
-    hc_issues = hotcue_clear_issues(events) if events else ["no events"]
+    hc_issues = hotcue_clear_issues(events, require_all=True) if events else ["no events"]
     p7b = _named_checks(rows, lambda name: "P7b" in name or "clear pulse" in name)
     if any(not row["ok"] for row in p7b):
         hc_issues.append("P7b clear-pulse row failed")
     results.append(_result(
-        "capture: R3 hotcue clear 51-54",
+        "capture: R3 hotcue clear 51-54 and 61-64",
         "fail" if hc_issues else "pass",
-        "notes 51-54 are paired NoteOn/NoteOff pulses" if not hc_issues else "; ".join(hc_issues[:6]),
-        "R3 on Hc1..Hc4 must emit notes 51, 52, 53, 54 as NoteOn+NoteOff on the deck channel.",
+        "notes 51-54 and 61-64 are paired NoteOn/NoteOff pulses" if not hc_issues else "; ".join(hc_issues[:6]),
+        "R3 on Hc1..Hc4 must emit notes 51..54, and R3 on Hc5..Hc8 must emit notes 61..64, "
+        "each as NoteOn+NoteOff on the deck channel.",
         evidence={"p7b": [row["name"] for row in p7b]},
     ))
 
@@ -2480,6 +2784,28 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
         "D-pad Left (M1) must focus D1_VOL or D2_VOL. test_zone_jumps in test_mapper.cpp "
         "is the executable check; keep it green.",
         evidence={"log_present": bool(log)},
+    ))
+
+    scratch_rows = _named_checks(rows, lambda name: "scratch" in name.lower())
+    scratch_issues = stuck_note_issues(events, notes=(56,), channels=(0, 1)) if events else ["no events"]
+    cc11 = [e for e in events if e.get("type") == "cc" and int(e["data1"]) == 11] if events else []
+    if not scratch_rows:
+        scratch_issues.append("self-test report has no scratch row")
+    elif any(not row["ok"] for row in scratch_rows):
+        scratch_issues.append("scratch row failed: " + ", ".join(
+            row["name"] for row in scratch_rows if not row["ok"]))
+    if events and not any(int(e["data2"]) > 64 for e in cc11):
+        scratch_issues.append("capture has no scratch CC 11 above 64")
+    if events and not any(int(e["data2"]) < 64 for e in cc11):
+        scratch_issues.append("capture has no scratch CC 11 below 64")
+    results.append(_result(
+        "capture: bumper scratch note 56 / CC 11",
+        "fail" if scratch_issues else "pass",
+        "Note 56 is paired and CC 11 moves both sides of 64; P13 scratch rows passed"
+        if not scratch_issues else "; ".join(scratch_issues[:6]),
+        "Hold LB or RB and spin a stick: NoteOn 56, CC 11 > 64 counter-clockwise, "
+        "CC 11 < 64 clockwise, NoteOff 56 when the bumper releases. L3 and R3 do not scratch.",
+        evidence={"rows": [row["name"] for row in scratch_rows], "cc11": [e["data2"] for e in cc11[:6]]},
     ))
     return results
 
@@ -2544,9 +2870,25 @@ def self_check() -> int:
     good_reset = []
     for cc, val in DECK_RESET_CC.items():
         good_reset.append({"type": "cc", "ch": 0, "data1": cc, "data2": val})
-    _assert_true(len(find_ultimate_resets(good_reset)) == 1, "7-CC burst with Volume 100 matches", failures)
+    _assert_true(len(NODES) == 45, f"v3.5 graph has {len(NODES)} nodes", failures)
+    _assert_true(
+        NODES["D1_PLAY"]["right"] == "D1_HC5" and NODES["D2_PLAY"]["right"] == "D2_HC5",
+        "Play.right enters hotcue 5", failures)
+    _assert_true(
+        [NODES[f"D1_HC{i}"]["down"] for i in range(1, 5)] == [f"D1_HC{i}" for i in range(5, 9)],
+        "D1 HC1..4.down is HC5..8", failures)
+    _assert_true(
+        NODES["D1_HC8"]["right"] == "D1_RATE" and NODES["D2_HC8"]["right"] == "D2_RATE",
+        "HC8.right is Rate", failures)
+    _assert_true(
+        all(NODES[f"D1_HC{i}"]["note"] == i + 52 and NODES[f"D1_HC{i}"]["mirror"] == f"D2_HC{i}"
+            for i in range(5, 9)),
+        "HC5..8 notes are 57..60 and mirror across decks", failures)
+    _assert_true(len(find_ultimate_resets(good_reset)) == 1, "6-CC burst with Volume 100 matches", failures)
     missing_vol = [dict(e, data2=64) if e["data1"] == 7 else e for e in good_reset]
     _assert_true(find_ultimate_resets(missing_vol) == [], "Volume 64 is not a reset burst", failures)
+    gain_burst = [{"type": "cc", "ch": 0, "data1": 1, "data2": 80}] + good_reset
+    _assert_true(find_ultimate_resets(gain_burst) == [], "a burst containing Gain CC 1 is rejected", failures)
     bad_x = [(False, True, []), (True, True, [
         {"type": "note_on", "ch": 0, "data1": 48, "data2": 127},
         {"type": "note_off", "ch": 0, "data1": 48, "data2": 0},
