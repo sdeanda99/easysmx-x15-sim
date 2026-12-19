@@ -5,8 +5,8 @@ Wire contract (shared with the core daemon and the scenario player):
   Unix stream socket /tmp/easysmx-x15-sim.sock, one JSON object per line.
   UDP telemetry JSON to 127.0.0.1:45822.
 
-The DJ invariants follow Spatial Console v3.5 in the sibling project
-/home/slientbob/Projects/xbox-dj-midi (45-node LateNight graph).
+The DJ invariants follow Spatial Console v3.6 in the sibling project
+/home/slientbob/Projects/xbox-dj-midi (45-node LateNight graph, 3-stage library).
 """
 
 from __future__ import annotations
@@ -51,6 +51,11 @@ HOLDABLE_NOTES = (37, 39, 40, 41, 42, 57, 58, 59, 60)
 DECK_RESET_CC = {2: 64, 3: 64, 4: 64, 5: 64, 7: 100, 10: 64}
 # HC1..4 clear as 51..54. HC5..8 clear as 61..64 (not contiguous).
 HOTCUE_CLEAR_NOTES = (51, 52, 53, 54, 61, 62, 63, 64)
+# Library stages match xboxdj::LibraryStage. Start opens Tracks.
+LIB_OFF = 0
+LIB_SIDEBAR = 1
+LIB_TRACKS = 2
+LIB_DECKPICK = 3
 # Bumper scratch: engage outside this radius, keep tracking down to the release radius.
 SCRATCH_ENGAGE_RADIUS = 0.45
 SCRATCH_RELEASE_RADIUS = 0.35
@@ -285,24 +290,41 @@ def hotcue_clear_issues(events: list[dict], require_all: bool = False,
     return issues
 
 
+def _is_x_track_load(event: dict) -> bool:
+    """Deck-channel note 44 that came from releasing X, not from DeckPick A.
+
+    SpecMapper tags the X-release pulse with x_load=True and the DeckPick load
+    with x_load=False. Untagged note 44 (planted fixtures, ALSA captures) still counts.
+    Channel 2 note 44 is library browse and is ignored.
+    """
+    if event.get("type") != "note_on" or int(event.get("data1", -1)) != 44:
+        return False
+    if int(event.get("ch", -1)) not in (0, 1):
+        return False
+    if "x_load" in event:
+        return bool(event["x_load"])
+    return True
+
+
 def x_load_violations(frames: list[tuple[bool, bool, list[dict]]]) -> list[str]:
     """X release after loop double/halve must not emit Track Load (note 44, ch 0 or 1).
 
     Each frame is (x_before, x_after, events).
-    Library browse is note 44 on channel 2 and is ignored here.
+    Loop double/halve are notes 48/49 on the deck channel. The same note numbers
+    on channel 2 are library focus and do not arm this check.
     """
     issues = []
     loop_used = False
     for index, (before, after, events) in enumerate(frames):
         if after and not before:
             loop_used = False
-        if after and any(e.get("type") == "note_on" and int(e["data1"]) in (48, 49) for e in events):
+        if after and any(
+            e.get("type") == "note_on" and int(e["data1"]) in (48, 49) and int(e["ch"]) in (0, 1)
+            for e in events
+        ):
             loop_used = True
         if before and not after and loop_used:
-            bad = [
-                e for e in events
-                if e.get("type") == "note_on" and int(e["data1"]) == 44 and int(e["ch"]) in (0, 1)
-            ]
+            bad = [e for e in events if _is_x_track_load(e)]
             if bad:
                 issues.append(
                     f"frame {index}: X release after loop resize fired Track Load note 44 "
@@ -332,9 +354,10 @@ def _named_checks(rows: list[dict], pred: Callable[[str], bool]) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Spec mapper (Spatial Console v3.5, 45 nodes). Used to score scripted motifs
-# and to shrink a controller sequence when an invariant fails. The C++ mapper
-# in xbox-dj-midi remains the implementation under test via ctest / --self-test.
+# Spec mapper (Spatial Console v3.6, 45 nodes, 3-stage library). Used to score
+# scripted motifs and to shrink a controller sequence when an invariant fails.
+# The C++ mapper in xbox-dj-midi remains the implementation under test via
+# ctest / --self-test.
 # ---------------------------------------------------------------------------
 
 def _node(name, deck, knob, ch, cc, note, default, horizontal, up, down, left, right, mirror):
@@ -456,7 +479,14 @@ class SpecMapper:
         self.bumper_chord = False
         self.lb_used = False
         self.rb_used = False
-        self.library_mode = False
+        self.library_stage = LIB_OFF
+        self.library_deck = 1
+        self.b_swallowed = False
+        self.y_swallowed = False
+        self.hold_start = {"held": False, "ch": -1, "note": 0}
+        self.hold_back = {"held": False, "ch": -1, "note": 0}
+        self.hold_hc_up = {"held": False, "ch": -1, "note": 0}
+        self.hold_hc_down = {"held": False, "ch": -1, "note": 0}
         self.scratch_deck = 0
         self.scratch_stick = 0
         self.scratch_angle_valid = False
@@ -613,6 +643,66 @@ class SpecMapper:
             })
         self.scratch_last_angle = theta
 
+    def _library_on(self) -> bool:
+        return self.library_stage != LIB_OFF
+
+    def _reset_nav(self) -> None:
+        self.nav_active = False
+        self.nav_axis = 0
+        self.nav_sign = 0
+        self.nav_timer_ms = 0
+
+    def _pulse(self, out: list[dict], ch: int, note: int, x_load: Optional[bool] = None) -> None:
+        event = {"type": "note_on", "ch": ch, "data1": note, "data2": 127}
+        if x_load is not None:
+            event["x_load"] = x_load
+        out.append(event)
+        out.append({"type": "note_off", "ch": ch, "data1": note, "data2": 0})
+
+    def _stick_axis(self, pad: Pad) -> tuple[int, int]:
+        """Dominant left-stick axis. 1 = horizontal, 2 = vertical. sign -1 = up/left."""
+        ax = abs(pad.leftx)
+        ay = abs(pad.lefty)
+        if ax < self.nav_threshold and ay < self.nav_threshold:
+            return 0, 0
+        if ax >= ay:
+            return 1, (1 if pad.leftx > 0 else -1)
+        return 2, (1 if pad.lefty > 0 else -1)
+
+    def _enter_library(self, out: list[dict]) -> None:
+        if self.hold_y["held"]:
+            self._update_hold(self.hold_y, False, 0, 0, out)
+        self._end_scratch(out)
+        self.library_stage = LIB_TRACKS
+        self.library_deck = self.active_deck
+        self._reset_nav()
+        self._pulse(out, 2, 48)
+        self.last_event = "LIBRARY D2" if self.active_deck == 2 else "LIBRARY D1"
+
+    def _emit_library_step(self, out: list[dict], axis: int, sign: int) -> None:
+        if self.library_stage == LIB_SIDEBAR:
+            if axis == 1:
+                self._pulse(out, 2, 51 if sign < 0 else 52)
+            else:
+                self._pulse(out, 2, 44 if sign < 0 else 45)
+            return
+        if self.library_stage == LIB_TRACKS:
+            if axis == 1:
+                if sign < 0:
+                    self.library_stage = LIB_SIDEBAR
+                    self._pulse(out, 2, 49)
+                    self.last_event = "LIBRARY SIDEBAR"
+                else:
+                    self._pulse(out, 2, 48)
+            else:
+                self._pulse(out, 2, 44 if sign < 0 else 45)
+            return
+        if self.library_stage == LIB_DECKPICK:
+            if axis == 1:
+                self.library_deck = 1 if sign < 0 else 2
+            else:
+                self.library_deck = 2 if self.library_deck == 1 else 1
+
     def update(self, pad: Pad, dt_ms: int = 20) -> list[dict]:
         out: list[dict] = []
         if dt_ms < 1:
@@ -623,61 +713,70 @@ class SpecMapper:
         if pad.lb and pad.rb:
             self.bumper_chord = True
         if (not pad.lb) and self.lb_held:
-            if (not self.lb_used) and (not pad.rb) and (not self.bumper_chord):
-                node = NODES[self.focus]
-                if node["deck"] == 2 and node["mirror"]:
-                    self._set_focus(node["mirror"])
-                elif node["deck"] == 0:
-                    self._set_focus("D1_VOL")
+            if (not self.lb_used) and (not self.bumper_chord):
+                if self._library_on():
+                    self.active_deck = 1
+                    self.library_deck = 1
+                elif not pad.rb:
+                    node = NODES[self.focus]
+                    if node["deck"] == 2 and node["mirror"]:
+                        self._set_focus(node["mirror"])
+                    elif node["deck"] == 0:
+                        self._set_focus("D1_VOL")
             self.lb_used = False
         self.lb_held = bool(pad.lb)
         if (not pad.rb) and self.rb_held:
-            if (not self.rb_used) and (not pad.lb) and (not self.bumper_chord):
-                node = NODES[self.focus]
-                if node["deck"] == 1 and node["mirror"]:
-                    self._set_focus(node["mirror"])
-                elif node["deck"] == 0:
-                    self._set_focus("D2_VOL")
+            if (not self.rb_used) and (not self.bumper_chord):
+                if self._library_on():
+                    self.active_deck = 2
+                    self.library_deck = 2
+                elif not pad.lb:
+                    node = NODES[self.focus]
+                    if node["deck"] == 1 and node["mirror"]:
+                        self._set_focus(node["mirror"])
+                    elif node["deck"] == 0:
+                        self._set_focus("D2_VOL")
             self.rb_used = False
         self.rb_held = bool(pad.rb)
         if (not pad.lb) and (not pad.rb):
             self.bumper_chord = False
 
+        # Library Mode gates X off unless a bumper override is active.
+        ovr = 1 if pad.lb and not pad.rb else 2 if pad.rb and not pad.lb else 0
         if pad.x and not self.prev["x"]:
-            self.x_held = True
-            self.x_used_for_loop = False
-            self.x_deck = self.active_deck
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self.x_held = True
+                self.x_used_for_loop = False
+                self.x_deck = ovr
+            elif not self._library_on():
+                self.x_held = True
+                self.x_used_for_loop = False
+                self.x_deck = self.active_deck
         elif (not pad.x) and self.x_held:
             self.x_held = False
-            if not self.x_used_for_loop:
-                ch = self.x_deck - 1
-                out.append({"type": "note_on", "ch": ch, "data1": 44, "data2": 127})
-                out.append({"type": "note_off", "ch": ch, "data1": 44, "data2": 0})
+            if (not self.x_used_for_loop) and not (self._library_on() and ovr == 0):
+                self._pulse(out, self.x_deck - 1, 44, x_load=True)
             self.loop_sign = 0
             self.loop_timer_ms = 0
-            self.nav_active = False
-            self.nav_axis = 0
-            self.nav_sign = 0
-            self.nav_timer_ms = 0
+            self._reset_nav()
         self.prev["x"] = bool(pad.x)
 
-        # Exactly one bumper freezes navigation and knob turns so a stick can
-        # scratch that deck. X loop sizing takes priority and ends scratch.
-        # Both bumpers (the reset chord) never scratch.
-        ovr = 1 if pad.lb and not pad.rb else 2 if pad.rb and not pad.lb else 0
-        scratch_gate = ovr != 0 and not self.library_mode and not self.x_held
+        # Exactly one bumper, outside Library Mode and not holding X, freezes
+        # navigation so a stick can scratch that deck. X loop sizing takes
+        # priority and ends scratch. Both bumpers never scratch. Library browses.
+        scratch_gate = ovr != 0 and not self._library_on() and not self.x_held
         if scratch_gate:
-            self.nav_active = False
-            self.nav_axis = 0
-            self.nav_sign = 0
-            self.nav_timer_ms = 0
+            self._reset_nav()
             self.loop_sign = 0
             self.loop_timer_ms = 0
             self._apply_circular_scratch(pad, ovr, out)
         else:
             self._end_scratch(out)
 
-        if not scratch_gate and self.x_held:
+        if scratch_gate:
+            pass
+        elif self.x_held and not (self._library_on() and ovr == 0):
             if pad.lefty < -self.nav_threshold:
                 sign = -1
             elif pad.lefty > self.nav_threshold:
@@ -698,21 +797,27 @@ class SpecMapper:
                     self._emit_loop_size(out, self.loop_sign)
                     self.loop_timer_ms += self.nav_repeat_ms
                     guard += 1
-        elif not scratch_gate:
-            ax = abs(pad.leftx)
-            ay = abs(pad.lefty)
-            axis = 0
-            sign = 0
-            if ax >= self.nav_threshold or ay >= self.nav_threshold:
-                if ax >= ay:
-                    axis, sign = 1, (1 if pad.leftx > 0 else -1)
-                else:
-                    axis, sign = 2, (1 if pad.lefty > 0 else -1)
+        elif self._library_on():
+            axis, sign = self._stick_axis(pad)
             if axis == 0:
-                self.nav_active = False
-                self.nav_axis = 0
-                self.nav_sign = 0
-                self.nav_timer_ms = 0
+                self._reset_nav()
+            elif (not self.nav_active) or axis != self.nav_axis or sign != self.nav_sign:
+                self._emit_library_step(out, axis, sign)
+                self.nav_active = True
+                self.nav_axis = axis
+                self.nav_sign = sign
+                self.nav_timer_ms = self.nav_initial_delay_ms
+            else:
+                self.nav_timer_ms -= dt_ms
+                guard = 0
+                while self.nav_timer_ms <= 0 and guard < 64:
+                    self._emit_library_step(out, self.nav_axis, self.nav_sign)
+                    self.nav_timer_ms += self.nav_repeat_ms
+                    guard += 1
+        else:
+            axis, sign = self._stick_axis(pad)
+            if axis == 0:
+                self._reset_nav()
             elif (not self.nav_active) or axis != self.nav_axis or sign != self.nav_sign:
                 self._move_nav(axis, sign)
                 self.nav_active = True
@@ -728,7 +833,7 @@ class SpecMapper:
                     guard += 1
 
         node = NODES[self.focus]
-        if (not scratch_gate) and node["knob"]:
+        if (not scratch_gate) and (not self._library_on()) and node["knob"]:
             if node["horizontal"]:
                 d = float(pad.rightx) if abs(pad.rightx) >= self.deadzone else -float(pad.righty)
             else:
@@ -740,7 +845,27 @@ class SpecMapper:
                 self._emit_cc(out, node["ch"], node["cc"], int(round(slot["value"])), slot)
 
         if pad.a and not self.prev["a"]:
-            if node["knob"]:
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._update_hold(self.hold_a, True, ovr - 1, 37, out)
+            elif self._library_on():
+                if self.library_stage == LIB_SIDEBAR:
+                    self._pulse(out, 2, 50)
+                    self.library_stage = LIB_TRACKS
+                    self._reset_nav()
+                    self.last_event = "LIBRARY TRACKS"
+                elif self.library_stage == LIB_TRACKS:
+                    self.library_stage = LIB_DECKPICK
+                    self.library_deck = self.active_deck
+                    self._reset_nav()
+                    self.last_event = "PICK DECK"
+                elif self.library_stage == LIB_DECKPICK:
+                    self.active_deck = self.library_deck
+                    self._pulse(out, self.library_deck - 1, 44, x_load=False)
+                    self.last_event = "LOAD D2" if self.library_deck == 2 else "LOAD D1"
+                    self.library_stage = LIB_OFF
+                    self._reset_nav()
+            elif node["knob"]:
                 self.hold_a = {"held": False, "ch": -1, "note": 0}
             else:
                 self._update_hold(self.hold_a, True, node["ch"], node["note"], out)
@@ -748,37 +873,126 @@ class SpecMapper:
             self._update_hold(self.hold_a, False, 0, 0, out)
         self.prev["a"] = bool(pad.a)
 
-        self._update_hold(self.hold_b, bool(pad.b), self.active_deck - 1, 46, out)
-        self._update_hold(self.hold_y, bool(pad.y), self.active_deck - 1, 38, out)
-        if pad.y and not self.prev["y"]:
-            self._set_focus("D2_SYNC" if self.active_deck == 2 else "D1_SYNC")
+        # A swallowed B stays swallowed for the whole hold, or the next frame
+        # would start a beatloop. Library B steps back one stage and never
+        # emits note 46. Override beatloop still wins over Library Mode.
+        if not pad.b:
+            if self.hold_b["held"]:
+                self._update_hold(self.hold_b, False, 0, 0, out)
+            self.b_swallowed = False
+        elif (not self.b_swallowed) and (not self.hold_b["held"]):
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._update_hold(self.hold_b, True, ovr - 1, 46, out)
+            elif self._library_on():
+                if self.library_stage == LIB_DECKPICK:
+                    self.library_stage = LIB_TRACKS
+                    self._pulse(out, 2, 48)
+                    self._reset_nav()
+                    self.last_event = "LIBRARY TRACKS"
+                elif self.library_stage == LIB_TRACKS:
+                    self.library_stage = LIB_SIDEBAR
+                    self._pulse(out, 2, 49)
+                    self._reset_nav()
+                    self.last_event = "LIBRARY SIDEBAR"
+                else:
+                    self.library_stage = LIB_OFF
+                    self._reset_nav()
+                self.b_swallowed = True
+            else:
+                self._update_hold(self.hold_b, True, self.active_deck - 1, 46, out)
+
+        if not pad.y:
+            if self.hold_y["held"]:
+                self._update_hold(self.hold_y, False, 0, 0, out)
+            self.y_swallowed = False
+        elif (not self.y_swallowed) and (not self.hold_y["held"]):
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._update_hold(self.hold_y, True, ovr - 1, 38, out)
+            elif self._library_on():
+                self.y_swallowed = True
+            else:
+                self._update_hold(self.hold_y, True, self.active_deck - 1, 38, out)
+                self._set_focus("D2_SYNC" if self.active_deck == 2 else "D1_SYNC")
         self.prev["y"] = bool(pad.y)
 
         if pad.dpad_left and not self.prev["dpad_left"]:
-            self._set_focus("D2_VOL" if self.active_deck == 2 else "D1_VOL")
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._pulse(out, ovr - 1, 43)
+            elif self.library_stage == LIB_DECKPICK:
+                self.library_deck = 1
+            else:
+                self._set_focus("D2_VOL" if self.active_deck == 2 else "D1_VOL")
         if pad.dpad_right and not self.prev["dpad_right"]:
-            self._set_focus("D2_PLAY" if self.active_deck == 2 else "D1_PLAY")
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._pulse(out, ovr - 1, 36)
+            elif self.library_stage == LIB_DECKPICK:
+                self.library_deck = 2
+            else:
+                self._set_focus("D2_PLAY" if self.active_deck == 2 else "D1_PLAY")
         if pad.l3 and not self.prev["l3"]:
             # Rising-edge L3 jumps to Hotcue 1. It does not scratch.
             if ovr != 0:
                 self._mark_override_used(ovr)
-            elif not self.library_mode:
+            elif not self._library_on():
                 self._set_focus("D2_HC1" if self.active_deck == 2 else "D1_HC1")
-        if pad.back and not self.prev["back"]:
-            self._set_focus("D2_FILTER" if self.active_deck == 2 else "D1_FILTER")
-        if pad.start and not self.prev["start"]:
-            self._set_focus("CROSSFADER")
-        for key in ("dpad_left", "dpad_right", "l3", "back", "start"):
-            self.prev[key] = bool(getattr(pad, key))
+        if self.hold_back["held"]:
+            if not pad.back:
+                self._update_hold(self.hold_back, False, 0, 0, out)
+        elif pad.back and not self.prev["back"]:
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._update_hold(self.hold_back, True, ovr - 1, 41, out)
+            else:
+                self._set_focus("D2_FILTER" if self.active_deck == 2 else "D1_FILTER")
+        self.prev["dpad_left"] = bool(pad.dpad_left)
+        self.prev["dpad_right"] = bool(pad.dpad_right)
+        self.prev["l3"] = bool(pad.l3)
+        self.prev["back"] = bool(pad.back)
 
-        if pad.dpad_up and not self.prev["dpad_up"]:
-            out.append({"type": "note_on", "ch": 2, "data1": 44, "data2": 127})
-            out.append({"type": "note_off", "ch": 2, "data1": 44, "data2": 0})
-        if pad.dpad_down and not self.prev["dpad_down"]:
-            out.append({"type": "note_on", "ch": 2, "data1": 45, "data2": 127})
-            out.append({"type": "note_off", "ch": 2, "data1": 45, "data2": 0})
+        if self.hold_hc_up["held"]:
+            if not pad.dpad_up:
+                self._update_hold(self.hold_hc_up, False, 0, 0, out)
+        elif pad.dpad_up and not self.prev["dpad_up"]:
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._update_hold(self.hold_hc_up, True, ovr - 1, 39, out)
+            elif self.library_stage == LIB_DECKPICK:
+                self.library_deck = 2 if self.library_deck == 1 else 1
+            else:
+                self._pulse(out, 2, 44)
         self.prev["dpad_up"] = bool(pad.dpad_up)
+
+        if self.hold_hc_down["held"]:
+            if not pad.dpad_down:
+                self._update_hold(self.hold_hc_down, False, 0, 0, out)
+        elif pad.dpad_down and not self.prev["dpad_down"]:
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._update_hold(self.hold_hc_down, True, ovr - 1, 40, out)
+            elif self.library_stage == LIB_DECKPICK:
+                self.library_deck = 2 if self.library_deck == 1 else 1
+            else:
+                self._pulse(out, 2, 45)
         self.prev["dpad_down"] = bool(pad.dpad_down)
+
+        if self.hold_start["held"]:
+            if not pad.start:
+                self._update_hold(self.hold_start, False, 0, 0, out)
+        elif pad.start and not self.prev["start"]:
+            if ovr != 0:
+                self._mark_override_used(ovr)
+                self._update_hold(self.hold_start, True, ovr - 1, 42, out)
+            elif self._library_on():
+                self.library_stage = LIB_OFF
+                self._reset_nav()
+                self.last_event = "LIBRARY D2" if self.active_deck == 2 else "LIBRARY D1"
+            else:
+                self._enter_library(out)
+        self.prev["start"] = bool(pad.start)
 
         if pad.r3 and not self.prev["r3"]:
             if pad.lb and pad.rb:
@@ -794,7 +1008,7 @@ class SpecMapper:
             elif ovr != 0:
                 # A single bumper consumes R3. LB+RB+R3 is the only chord, and it never scratches.
                 self._mark_override_used(ovr)
-            elif not self.library_mode:
+            elif not self._library_on():
                 cur = NODES[self.focus]
                 hc = self._hotcue_index(cur["name"])
                 if cur["knob"]:
@@ -1017,6 +1231,49 @@ def motif_x_hold_loop() -> list[Pad]:
     return frames
 
 
+def motif_library_flow() -> list[Pad]:
+    """Start opens Tracks, then Sidebar, DeckPick, and an A load. B never beatloops."""
+    frames: list[Pad] = []
+
+    def tap(**kwargs):
+        frames.append(_edge(_neutral(), **kwargs))
+        frames.append(_neutral())
+
+    tap(start=True)             # Tracks, ch2 note 48, library_deck = active deck
+    tap(righty=-1.0)            # knobs frozen
+    tap(lefty=-1.0)             # tracks up, note 44
+    tap(lefty=1.0)              # tracks down, note 45
+    tap(leftx=1.0)              # tracks right refocuses tracks, note 48
+    tap(leftx=-1.0)             # tracks left opens Sidebar, note 49
+    tap(lefty=-1.0)
+    tap(lefty=1.0)
+    tap(leftx=-1.0)             # sidebar collapse, note 51
+    tap(leftx=1.0)              # sidebar expand, note 52
+    tap(a=True)                 # libraryEnter note 50, back to Tracks, no Load
+    tap(a=True)                 # DeckPick, no Load
+    tap(leftx=1.0)              # pick deck 2, no MIDI
+    tap(b=True)                 # back to Tracks, note 48, no Load, no beatloop
+    tap(a=True)                 # DeckPick again
+    tap(leftx=-1.0)             # pick deck 1, no MIDI
+    tap(dpad_up=True)           # toggle to deck 2
+    tap(dpad_down=True)         # toggle to deck 1
+    tap(dpad_right=True)        # M2 picks deck 2, focus stays
+    tap(dpad_left=True)         # M1 picks deck 1, focus stays
+    tap(lb=True)                # release selects deck 1
+    tap(rb=True)                # release selects deck 2 and active deck
+    tap(b=True)                 # Tracks
+    tap(a=True)                 # DeckPick copies active deck 2
+    tap(a=True)                 # Load D2 note 44 ch1, library exits
+    tap(start=True)             # re-enter Tracks on deck 2
+    tap(x=True)                 # X inside Library Mode does not Track-Load
+    tap(b=True)                 # Sidebar
+    tap(b=True)                 # Sidebar B exits, no beatloop
+    tap(start=True)
+    tap(y=True)                 # Y is swallowed
+    tap(start=True)             # Start exits with no focus-tracks note
+    return frames
+
+
 def scenario_from_pads(name: str, frames: list[Pad], delay_ms: int = 20) -> dict:
     steps = []
     for pad in frames:
@@ -1096,7 +1353,7 @@ def _apply_paddle(pad: Pad, buttons: dict, remap: dict) -> None:
 
 
 def run_spec_invariants() -> list[OracleResult]:
-    """DJ invariants scored on the v3.5 motif sequences."""
+    """DJ invariants scored on the v3.6 motif sequences."""
     started = time.perf_counter()
     results = []
 
@@ -1292,6 +1549,128 @@ def run_spec_invariants() -> list[OracleResult]:
         "Hotcue 1 and rising-edge R3 clears or resets. Neither click scratches, and LB+RB never does.",
         None if not issues else scenario_from_pads("repro-bumper-scratch", motif_bumper_scratch()),
         {"focus": mapper.focus, "cc11": [e["data2"] for e in cc11], "event": mapper.last_event},
+        started,
+    ))
+
+    started = time.perf_counter()
+    mapper = SpecMapper()
+    issues = []
+    focus0 = mapper.focus
+
+    def _ons(ev: list[dict], ch: int, note: int) -> int:
+        return sum(1 for e in ev if e["type"] == "note_on" and e["ch"] == ch and e["data1"] == note)
+
+    frames = motif_library_flow()
+    # Each gesture is a press frame followed by a neutral release. Snapshot the
+    # mapper after the pair so later gestures do not overwrite earlier checks.
+    snaps = []
+    if len(frames) % 2:
+        issues.append(f"library motif length {len(frames)} is not press/release pairs")
+    for index in range(0, len(frames) - (len(frames) % 2), 2):
+        ev = mapper.update(frames[index], 20)
+        ev += mapper.update(frames[index + 1], 20)
+        snaps.append({
+            "ev": ev,
+            "stage": mapper.library_stage,
+            "deck": mapper.library_deck,
+            "active": mapper.active_deck,
+            "focus": mapper.focus,
+            "event": mapper.last_event,
+            "xfade": mapper.knob_value(2, 8),
+        })
+
+    def _need(step: int, label: str, pred) -> None:
+        if step >= len(snaps):
+            issues.append(f"step {step} {label} missing from motif")
+            return
+        snap = snaps[step]
+        if not pred(snap):
+            issues.append(
+                f"step {step} {label} (stage={snap['stage']} deck={snap['deck']} "
+                f"active={snap['active']} focus={snap['focus']} event={snap['event']})"
+            )
+
+    def _quiet(snap) -> bool:
+        return not snap["ev"]
+
+    # 0 Start -> Tracks. Focus stays on the Crossfader. library_deck follows active deck.
+    _need(0, "enter Tracks note 48", lambda s:
+          s["stage"] == LIB_TRACKS and s["deck"] == 1 and s["active"] == 1
+          and s["focus"] == focus0 and s["event"] == "LIBRARY D1" and _ons(s["ev"], 2, 48) == 1
+          and _ons(s["ev"], 0, 44) == 0)
+    # 1 Right stick frozen on the Crossfader knob.
+    _need(1, "right stick frozen", lambda s:
+          not any(e["type"] == "cc" for e in s["ev"]) and s["xfade"] == 64 and s["stage"] == LIB_TRACKS)
+    # 2-4 Tracks browse: up 44, down 45, right refocus 48.
+    _need(2, "tracks up", lambda s: s["stage"] == LIB_TRACKS and _ons(s["ev"], 2, 44) == 1)
+    _need(3, "tracks down", lambda s: s["stage"] == LIB_TRACKS and _ons(s["ev"], 2, 45) == 1)
+    _need(4, "tracks right refocus", lambda s: s["stage"] == LIB_TRACKS and _ons(s["ev"], 2, 48) == 1)
+    # 5 Left stick left opens Sidebar.
+    _need(5, "left opens sidebar", lambda s:
+          s["stage"] == LIB_SIDEBAR and s["event"] == "LIBRARY SIDEBAR"
+          and _ons(s["ev"], 2, 49) == 1 and _ons(s["ev"], 0, 46) == 0)
+    _need(6, "sidebar up", lambda s: s["stage"] == LIB_SIDEBAR and _ons(s["ev"], 2, 44) == 1)
+    _need(7, "sidebar down", lambda s: s["stage"] == LIB_SIDEBAR and _ons(s["ev"], 2, 45) == 1)
+    _need(8, "sidebar left", lambda s: s["stage"] == LIB_SIDEBAR and _ons(s["ev"], 2, 51) == 1)
+    _need(9, "sidebar right", lambda s: s["stage"] == LIB_SIDEBAR and _ons(s["ev"], 2, 52) == 1)
+    # 10 A opens Tracks (libraryEnter) and does not Load.
+    _need(10, "sidebar A", lambda s:
+          s["stage"] == LIB_TRACKS and s["event"] == "LIBRARY TRACKS"
+          and _ons(s["ev"], 2, 50) == 1 and _ons(s["ev"], 0, 44) == 0 and _ons(s["ev"], 1, 44) == 0)
+    # 11 A opens DeckPick with no MIDI.
+    _need(11, "tracks A deck pick", lambda s:
+          s["stage"] == LIB_DECKPICK and s["event"] == "PICK DECK" and s["deck"] == 1 and _quiet(s))
+    # 12 Stick right picks deck 2 with no MIDI. 13 B returns to Tracks, no Load.
+    _need(12, "stick right deck 2", lambda s: s["stage"] == LIB_DECKPICK and s["deck"] == 2 and _quiet(s))
+    _need(13, "B back to tracks", lambda s:
+          s["stage"] == LIB_TRACKS and _ons(s["ev"], 2, 48) == 1
+          and _ons(s["ev"], 0, 44) == 0 and _ons(s["ev"], 0, 46) == 0 and _ons(s["ev"], 1, 46) == 0)
+    _need(14, "reopen deck pick", lambda s:
+          s["stage"] == LIB_DECKPICK and s["event"] == "PICK DECK" and _quiet(s))
+    _need(15, "stick left deck 1", lambda s: s["stage"] == LIB_DECKPICK and s["deck"] == 1 and _quiet(s))
+    _need(16, "dpad up toggles to 2", lambda s: s["deck"] == 2 and s["focus"] == focus0 and _quiet(s))
+    _need(17, "dpad down toggles to 1", lambda s: s["deck"] == 1 and _quiet(s))
+    _need(18, "M2 picks deck 2", lambda s:
+          s["deck"] == 2 and s["focus"] == focus0 and s["stage"] == LIB_DECKPICK)
+    _need(19, "M1 picks deck 1", lambda s:
+          s["deck"] == 1 and s["focus"] == focus0 and s["stage"] == LIB_DECKPICK)
+    _need(20, "LB selects deck 1", lambda s:
+          s["active"] == 1 and s["deck"] == 1 and s["focus"] == focus0)
+    _need(21, "RB selects deck 2", lambda s:
+          s["active"] == 2 and s["deck"] == 2 and s["focus"] == focus0 and s["stage"] == LIB_DECKPICK)
+    _need(22, "B to tracks after RB", lambda s: s["stage"] == LIB_TRACKS and _ons(s["ev"], 2, 48) == 1)
+    _need(23, "deck pick copies active deck", lambda s:
+          s["stage"] == LIB_DECKPICK and s["deck"] == 2 and _quiet(s))
+    _need(24, "A loads D2 and exits", lambda s:
+          s["stage"] == LIB_OFF and s["active"] == 2 and s["event"] == "LOAD D2"
+          and s["focus"] == focus0 and _ons(s["ev"], 1, 44) == 1 and _ons(s["ev"], 0, 44) == 0)
+    _need(25, "Start re-enters on deck 2", lambda s:
+          s["stage"] == LIB_TRACKS and s["deck"] == 2 and s["event"] == "LIBRARY D2"
+          and _ons(s["ev"], 2, 48) == 1)
+    _need(26, "X inside library does not load", lambda s:
+          s["stage"] == LIB_TRACKS and _ons(s["ev"], 0, 44) == 0 and _ons(s["ev"], 1, 44) == 0)
+    _need(27, "B to sidebar", lambda s:
+          s["stage"] == LIB_SIDEBAR and _ons(s["ev"], 2, 49) == 1 and _ons(s["ev"], 1, 46) == 0)
+    _need(28, "sidebar B exits with no beatloop", lambda s:
+          s["stage"] == LIB_OFF and _quiet(s) and _ons(s["ev"], 0, 46) == 0 and _ons(s["ev"], 1, 46) == 0)
+    _need(29, "Start enters again", lambda s: s["stage"] == LIB_TRACKS and _ons(s["ev"], 2, 48) == 1)
+    _need(30, "Y swallowed", lambda s:
+          s["focus"] == focus0 and _ons(s["ev"], 0, 38) == 0 and _ons(s["ev"], 1, 38) == 0
+          and s["stage"] == LIB_TRACKS)
+    _need(31, "Start exits with no note", lambda s:
+          s["stage"] == LIB_OFF and _quiet(s) and s["focus"] == focus0)
+    results.append(_result(
+        "invariant: 3-stage library browser and DeckPick load",
+        "fail" if issues else "pass",
+        "Start opens Tracks; Sidebar and DeckPick walk with B-back; A loads the picked deck"
+        if not issues else "; ".join(issues[:8]),
+        "Start enters Tracks (stage 2) and emits ch2 note 48. Left opens Sidebar (note 49). "
+        "Sidebar A emits note 50 and returns to Tracks. Tracks A opens DeckPick with no Load. "
+        "Stick, D-pad, LB/RB, and M1/M2 pick the deck. DeckPick A emits note 44 on that deck "
+        "channel and exits. B steps back and never emits beatloop note 46. X and Y stay gated.",
+        None if not issues else scenario_from_pads("repro-library-flow", frames),
+        {"focus": mapper.focus, "stage": mapper.library_stage, "active": mapper.active_deck,
+         "event": mapper.last_event},
         started,
     ))
     return results
@@ -2181,7 +2560,7 @@ def replay_scenarios(directory: str, client: Optional[SimClient] = None) -> list
             f"scenario:{base}",
             "fail" if problems else "pass",
             f"{len(doc['steps'])} steps" + ("" if not problems else " | " + "; ".join(problems)),
-            "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. "
+            "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. "
             "Axis values in telemetry must stay inside Hall bounds.",
             doc if problems else None,
             {"steps": len(doc["steps"]), "sim": client is not None},
@@ -2686,7 +3065,9 @@ def _run_node_mapping(xbox_dir: str, events: list[dict]) -> OracleResult:
         "pass" if ok else "fail",
         f"{passed}/{total}" + (f", {len(fails)} FAIL rows" if fails else ""),
         "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including "
-        "cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, and the Volume CC.",
+        "cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, "
+        "library notes 48-52 on channel 2, and the Volume CC. The script's own "
+        "N/N line is the pass count (104 controls, 49 XboxDJ handlers).",
         evidence={"fails": fails[:8], "exit": proc.returncode, "tail": _tail(proc.stdout or "")},
         started=started,
     )
@@ -2703,6 +3084,7 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
             "capture: X-hold suppresses Track Load",
             "capture: M1 volume zone (self-test/ctest evidence)",
             "capture: bumper scratch note 56 / CC 11",
+            "capture: 3-stage library and DeckPick load",
         ):
             results.append(_result(name, "skip", "self-test capture unavailable",
                                    "Re-run --self-test with aseqdump attached."))
@@ -2807,6 +3189,33 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
         "CC 11 < 64 clockwise, NoteOff 56 when the bumper releases. L3 and R3 do not scratch.",
         evidence={"rows": [row["name"] for row in scratch_rows], "cc11": [e["data2"] for e in cc11[:6]]},
     ))
+
+    lib_rows = _named_checks(rows, lambda name: name.startswith("P13") and any(
+        token in name.lower() for token in ("library", "sidebar", "deck pick", "tracks")
+    ))
+    lib_issues = []
+    if not lib_rows:
+        lib_issues.append("self-test report has no P13 library/sidebar/deck-pick rows")
+    elif any(not row["ok"] for row in lib_rows):
+        lib_issues.append("library row failed: " + ", ".join(
+            row["name"] for row in lib_rows if not row["ok"]))
+    if events:
+        for note in (48, 49, 50, 51, 52):
+            ons = sum(1 for e in events if e.get("type") == "note_on" and int(e["ch"]) == 2 and int(e["data1"]) == note)
+            if ons < 1:
+                lib_issues.append(f"capture missing ch2 library note {note}")
+    else:
+        lib_issues.append("no events")
+    results.append(_result(
+        "capture: 3-stage library and DeckPick load",
+        "fail" if lib_issues else "pass",
+        "P13 library rows passed and ch2 notes 48-52 are in the ALSA capture"
+        if not lib_issues else "; ".join(lib_issues[:6]),
+        "Start emits ch2 note 48 (focus tracks). B to Sidebar emits 49. Sidebar stick emits "
+        "51 and 52. Sidebar A emits 50. DeckPick A loads note 44 on the chosen deck channel. "
+        "Those P13 rows must PASS. Library notes are outside the P12 unique-pair window.",
+        evidence={"rows": [row["name"] for row in lib_rows]},
+    ))
     return results
 
 
@@ -2870,7 +3279,7 @@ def self_check() -> int:
     good_reset = []
     for cc, val in DECK_RESET_CC.items():
         good_reset.append({"type": "cc", "ch": 0, "data1": cc, "data2": val})
-    _assert_true(len(NODES) == 45, f"v3.5 graph has {len(NODES)} nodes", failures)
+    _assert_true(len(NODES) == 45, f"45-node graph has {len(NODES)} nodes", failures)
     _assert_true(
         NODES["D1_PLAY"]["right"] == "D1_HC5" and NODES["D2_PLAY"]["right"] == "D2_HC5",
         "Play.right enters hotcue 5", failures)
@@ -2908,6 +3317,25 @@ def self_check() -> int:
         {"type": "note_off", "ch": 2, "data1": 44, "data2": 0},
     ])]
     _assert_true(not x_load_violations(lib), "channel 2 note 44 is library browse, not Track Load", failures)
+    lib_focus = [(True, True, [
+        {"type": "note_on", "ch": 2, "data1": 48, "data2": 127},
+        {"type": "note_off", "ch": 2, "data1": 48, "data2": 0},
+    ]), (True, False, [{"type": "note_on", "ch": 0, "data1": 44, "data2": 127}])]
+    _assert_true(not x_load_violations(lib_focus), "ch2 note 48 does not arm X-hold Track Load", failures)
+    deck_pick = [(True, True, [
+        {"type": "note_on", "ch": 0, "data1": 48, "data2": 127},
+        {"type": "note_off", "ch": 0, "data1": 48, "data2": 0},
+    ]), (True, False, [{"type": "note_on", "ch": 0, "data1": 44, "data2": 127, "x_load": False}])]
+    _assert_true(
+        not x_load_violations(deck_pick),
+        "DeckPick A on an X-release frame is not an X Track Load",
+        failures,
+    )
+    _assert_true(
+        (LIB_OFF, LIB_SIDEBAR, LIB_TRACKS, LIB_DECKPICK) == (0, 1, 2, 3),
+        "library stages are Off, Sidebar, Tracks, DeckPick",
+        failures,
+    )
 
     sample = "  0:1  Note on                0, note 51, velocity 127\n  0:1  Note off               0, note 51, velocity 0\n  0:1  Control change         0, controller 7, value 100\n"
     parsed = parse_aseqdump(sample)

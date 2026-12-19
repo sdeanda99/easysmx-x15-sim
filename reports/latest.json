@@ -1,13 +1,13 @@
 {
   "harness": "x15-closed-loop",
-  "generated_at": "2026-12-19T00:21:52Z",
+  "generated_at": "2026-12-19T03:33:46Z",
   "iterations": 1,
   "ok": true,
   "score": {
-    "passed": 29,
+    "passed": 31,
     "failed": 0,
     "skipped": 0,
-    "total": 29,
+    "total": 31,
     "percent": 100.0,
     "ok": true
   },
@@ -83,7 +83,7 @@
         "events": 122,
         "focus": "D1_HC5"
       },
-      "duration_ms": 1
+      "duration_ms": 0
     },
     {
       "name": "invariant: LB+RB+R3 resets 6 CCs, preserves Gain, no mirror jump",
@@ -170,10 +170,24 @@
       "duration_ms": 0
     },
     {
+      "name": "invariant: 3-stage library browser and DeckPick load",
+      "status": "pass",
+      "detail": "Start opens Tracks; Sidebar and DeckPick walk with B-back; A loads the picked deck",
+      "remediation": "Start enters Tracks (stage 2) and emits ch2 note 48. Left opens Sidebar (note 49). Sidebar A emits note 50 and returns to Tracks. Tracks A opens DeckPick with no Load. Stick, D-pad, LB/RB, and M1/M2 pick the deck. DeckPick A emits note 44 on that deck channel and exits. B steps back and never emits beatloop note 46. X and Y stay gated.",
+      "reproducer": null,
+      "evidence": {
+        "focus": "CROSSFADER",
+        "stage": 0,
+        "active": 2,
+        "event": "LIBRARY D2"
+      },
+      "duration_ms": 0
+    },
+    {
       "name": "scenario:deck_reset_chord.json",
       "status": "pass",
       "detail": "40 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 40,
@@ -185,7 +199,7 @@
       "name": "scenario:dj_mix_full.json",
       "status": "pass",
       "detail": "81 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 81,
@@ -197,7 +211,7 @@
       "name": "scenario:hotcue_clear_and_juggle.json",
       "status": "pass",
       "detail": "31 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 31,
@@ -209,7 +223,7 @@
       "name": "scenario:m1_m2_paddles.json",
       "status": "pass",
       "detail": "23 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 23,
@@ -221,7 +235,7 @@
       "name": "scenario:stress_1000hz_fuzz.json",
       "status": "pass",
       "detail": "121 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 121,
@@ -233,7 +247,7 @@
       "name": "scenario:usbc_fault_recovery.json",
       "status": "pass",
       "detail": "13 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 13,
@@ -279,29 +293,29 @@
     {
       "name": "xbox-dj-midi --self-test + aseqdump",
       "status": "pass",
-      "detail": "64/64 checks passed",
+      "detail": "71/71 checks passed",
       "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
       "reproducer": null,
       "evidence": {
-        "events": 388,
-        "rows": 64,
+        "events": 396,
+        "rows": 71,
         "exit": 0,
-        "log_tail": "P7b R3 on Hc4 D2 -> clear pulse              NoteOn+NoteOff ch1 54, event CLR HC4         ons=1 event=CLR HC4                          PASS\nP7b R3 on Hc5 D1 -> clear pulse              NoteOn+NoteOff ch0 61, event CLR HC5         ons=1 event=CLR HC5                          PASS\nP7b R3 on Hc8 D2 -> clear pulse              NoteOn+NoteOff ch1 64, event CLR HC8         ons=1 event=CLR HC8                          PASS\nP7c LB+RB+R3 Ultimate Reset D1               6 knobs reset, Gain kept, no CC1, RESET D1   lowered=84 gain=121 cc1=0 cc7=1 event=RESET D1 focused=Vol D1 PASS\nP8 LT lowers crossfader from anywhere        ch2 CC8 decreases                            64 -> 32                         ...(truncated)"
+        "log_tail": "P9 right stick never moves cursor            focus unchanged                              Crossfader                                   PASS\nP9 right stick on [BTN] silent               0 events                                     0 events                                     PASS\nP10 A NoteOff safety mid-press jump          NoteOff ch0 36 once, none ch1                offs ch0=1 ch1=0                             PASS\nP11 D-pad up = library up tap                NoteOn+NoteOff ch2 44 once                   ons=1                                        PASS\nP11 D-pad down = library down tap            NoteOn+NoteOff ch2 45 once                   ons=1                                        PASS\n...(truncated)"
       },
-      "duration_ms": 4787
+      "duration_ms": 4817
     },
     {
       "name": "node tests/test_mixxx_mapping.mjs",
       "status": "pass",
-      "detail": "84/84",
-      "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, and the Volume CC.",
+      "detail": "89/89",
+      "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (104 controls, 49 XboxDJ handlers).",
       "reproducer": null,
       "evidence": {
         "fails": [],
         "exit": 0,
-        "tail": "PASS  Deck 2 Hotcue 2 clear pulse\nPASS  Deck 2 Hotcue 3 clear pulse\nPASS  Deck 2 Hotcue 4 clear pulse\nPASS  Deck 2 Hotcue 5 clear pulse\nPASS  Deck 2 Hotcue 6 clear pulse\nPASS  Deck 2 Hotcue 7 clear pulse\nPASS  Deck 2 Hotcue 8 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_...(truncated)"
+        "tail": "PASS  Deck 2 Hotcue 7 clear pulse\nPASS  Deck 2 Hotcue 8 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloo...(truncated)"
       },
-      "duration_ms": 37
+      "duration_ms": 35
     },
     {
       "name": "capture: no stuck NoteOn",
@@ -390,6 +404,26 @@
       "duration_ms": 0
     },
     {
+      "name": "capture: 3-stage library and DeckPick load",
+      "status": "pass",
+      "detail": "P13 library rows passed and ch2 notes 48-52 are in the ALSA capture",
+      "remediation": "Start emits ch2 note 48 (focus tracks). B to Sidebar emits 49. Sidebar stick emits 51 and 52. Sidebar A emits 50. DeckPick A loads note 44 on the chosen deck channel. Those P13 rows must PASS. Library notes are outside the P12 unique-pair window.",
+      "reproducer": null,
+      "evidence": {
+        "rows": [
+          "P13 library enter tracks",
+          "P13 library B to sidebar",
+          "P13 sidebar stick left",
+          "P13 sidebar stick right",
+          "P13 sidebar A opens tracks",
+          "P13 tracks A opens deck pick",
+          "P13 deck pick stick right",
+          "P13 deck pick B back to tracks"
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
       "name": "xbox-dj-midi verify_e2e.py",
       "status": "pass",
       "detail": "7/7 checks passed",
@@ -399,17 +433,17 @@
         "exit": 0,
         "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 RB CW scratch rewind                     CC ch1 11 < 64                               cc11=58                                      \u001b[32mPASS\u001b[0m\n      | P13 scratch release                          NoteOff 56, mirror suppressed                focus=Cue D1                                 \u001b[32mPASS\u001b[0m\n      | P13 L3 rising edge                ...(truncated)"
       },
-      "duration_ms": 4840
+      "duration_ms": 4955
     }
   ],
   "remediations": [],
   "iteration_scores": [
     {
       "iteration": 1,
-      "passed": 29,
+      "passed": 31,
       "failed": 0,
       "skipped": 0,
-      "total": 29,
+      "total": 31,
       "percent": 100.0,
       "ok": true
     }
@@ -418,10 +452,10 @@
     {
       "iteration": 1,
       "score": {
-        "passed": 29,
+        "passed": 31,
         "failed": 0,
         "skipped": 0,
-        "total": 29,
+        "total": 31,
         "percent": 100.0,
         "ok": true
       },
@@ -487,7 +521,7 @@
             "events": 122,
             "focus": "D1_HC5"
           },
-          "duration_ms": 1
+          "duration_ms": 0
         },
         {
           "name": "invariant: LB+RB+R3 resets 6 CCs, preserves Gain, no mirror jump",
@@ -574,10 +608,24 @@
           "duration_ms": 0
         },
         {
+          "name": "invariant: 3-stage library browser and DeckPick load",
+          "status": "pass",
+          "detail": "Start opens Tracks; Sidebar and DeckPick walk with B-back; A loads the picked deck",
+          "remediation": "Start enters Tracks (stage 2) and emits ch2 note 48. Left opens Sidebar (note 49). Sidebar A emits note 50 and returns to Tracks. Tracks A opens DeckPick with no Load. Stick, D-pad, LB/RB, and M1/M2 pick the deck. DeckPick A emits note 44 on that deck channel and exits. B steps back and never emits beatloop note 46. X and Y stay gated.",
+          "reproducer": null,
+          "evidence": {
+            "focus": "CROSSFADER",
+            "stage": 0,
+            "active": 2,
+            "event": "LIBRARY D2"
+          },
+          "duration_ms": 0
+        },
+        {
           "name": "scenario:deck_reset_chord.json",
           "status": "pass",
           "detail": "40 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 40,
@@ -589,7 +637,7 @@
           "name": "scenario:dj_mix_full.json",
           "status": "pass",
           "detail": "81 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 81,
@@ -601,7 +649,7 @@
           "name": "scenario:hotcue_clear_and_juggle.json",
           "status": "pass",
           "detail": "31 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 31,
@@ -613,7 +661,7 @@
           "name": "scenario:m1_m2_paddles.json",
           "status": "pass",
           "detail": "23 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 23,
@@ -625,7 +673,7 @@
           "name": "scenario:stress_1000hz_fuzz.json",
           "status": "pass",
           "detail": "121 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 121,
@@ -637,7 +685,7 @@
           "name": "scenario:usbc_fault_recovery.json",
           "status": "pass",
           "detail": "13 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.5 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 13,
@@ -683,29 +731,29 @@
         {
           "name": "xbox-dj-midi --self-test + aseqdump",
           "status": "pass",
-          "detail": "64/64 checks passed",
+          "detail": "71/71 checks passed",
           "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
           "reproducer": null,
           "evidence": {
-            "events": 388,
-            "rows": 64,
+            "events": 396,
+            "rows": 71,
             "exit": 0,
-            "log_tail": "P7b R3 on Hc4 D2 -> clear pulse              NoteOn+NoteOff ch1 54, event CLR HC4         ons=1 event=CLR HC4                          PASS\nP7b R3 on Hc5 D1 -> clear pulse              NoteOn+NoteOff ch0 61, event CLR HC5         ons=1 event=CLR HC5                          PASS\nP7b R3 on Hc8 D2 -> clear pulse              NoteOn+NoteOff ch1 64, event CLR HC8         ons=1 event=CLR HC8                          PASS\nP7c LB+RB+R3 Ultimate Reset D1               6 knobs reset, Gain kept, no CC1, RESET D1   lowered=84 gain=121 cc1=0 cc7=1 event=RESET D1 focused=Vol D1 PASS\nP8 LT lowers crossfader from anywhere        ch2 CC8 decreases                            64 -> 32                         ...(truncated)"
+            "log_tail": "P9 right stick never moves cursor            focus unchanged                              Crossfader                                   PASS\nP9 right stick on [BTN] silent               0 events                                     0 events                                     PASS\nP10 A NoteOff safety mid-press jump          NoteOff ch0 36 once, none ch1                offs ch0=1 ch1=0                             PASS\nP11 D-pad up = library up tap                NoteOn+NoteOff ch2 44 once                   ons=1                                        PASS\nP11 D-pad down = library down tap            NoteOn+NoteOff ch2 45 once                   ons=1                                        PASS\n...(truncated)"
           },
-          "duration_ms": 4787
+          "duration_ms": 4817
         },
         {
           "name": "node tests/test_mixxx_mapping.mjs",
           "status": "pass",
-          "detail": "84/84",
-          "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, and the Volume CC.",
+          "detail": "89/89",
+          "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (104 controls, 49 XboxDJ handlers).",
           "reproducer": null,
           "evidence": {
             "fails": [],
             "exit": 0,
-            "tail": "PASS  Deck 2 Hotcue 2 clear pulse\nPASS  Deck 2 Hotcue 3 clear pulse\nPASS  Deck 2 Hotcue 4 clear pulse\nPASS  Deck 2 Hotcue 5 clear pulse\nPASS  Deck 2 Hotcue 6 clear pulse\nPASS  Deck 2 Hotcue 7 clear pulse\nPASS  Deck 2 Hotcue 8 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_...(truncated)"
+            "tail": "PASS  Deck 2 Hotcue 7 clear pulse\nPASS  Deck 2 Hotcue 8 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloo...(truncated)"
           },
-          "duration_ms": 37
+          "duration_ms": 35
         },
         {
           "name": "capture: no stuck NoteOn",
@@ -794,6 +842,26 @@
           "duration_ms": 0
         },
         {
+          "name": "capture: 3-stage library and DeckPick load",
+          "status": "pass",
+          "detail": "P13 library rows passed and ch2 notes 48-52 are in the ALSA capture",
+          "remediation": "Start emits ch2 note 48 (focus tracks). B to Sidebar emits 49. Sidebar stick emits 51 and 52. Sidebar A emits 50. DeckPick A loads note 44 on the chosen deck channel. Those P13 rows must PASS. Library notes are outside the P12 unique-pair window.",
+          "reproducer": null,
+          "evidence": {
+            "rows": [
+              "P13 library enter tracks",
+              "P13 library B to sidebar",
+              "P13 sidebar stick left",
+              "P13 sidebar stick right",
+              "P13 sidebar A opens tracks",
+              "P13 tracks A opens deck pick",
+              "P13 deck pick stick right",
+              "P13 deck pick B back to tracks"
+            ]
+          },
+          "duration_ms": 0
+        },
+        {
           "name": "xbox-dj-midi verify_e2e.py",
           "status": "pass",
           "detail": "7/7 checks passed",
@@ -803,7 +871,7 @@
             "exit": 0,
             "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 RB CW scratch rewind                     CC ch1 11 < 64                               cc11=58                                      \u001b[32mPASS\u001b[0m\n      | P13 scratch release                          NoteOff 56, mirror suppressed                focus=Cue D1                                 \u001b[32mPASS\u001b[0m\n      | P13 L3 rising edge                ...(truncated)"
           },
-          "duration_ms": 4840
+          "duration_ms": 4955
         }
       ]
     }

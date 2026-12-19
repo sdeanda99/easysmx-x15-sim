@@ -4,7 +4,7 @@
   "description": "Move HiEq, MidEq, LoEq, Filter, Gain, Rate, and Vol on Deck 1, then LB+RB+R3 resets the six deck knobs and leaves Gain (CC 1) where it is. Releasing the bumpers keeps the cursor on Gain D1 (zero mirror jump).",
   "controller": "EasySMX-X15",
   "sock": "/tmp/easysmx-x15-sim.sock",
-  "mapper": "Spatial Console v3.5",
+  "mapper": "Spatial Console v3.6",
   "steps": [
     {
       "id": "001_reset",

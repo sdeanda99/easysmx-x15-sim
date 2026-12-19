@@ -2,7 +2,7 @@
 """Recursive self-improvement closed-loop orchestrator.
 
 Each iteration scores simulator contract oracles, scenario replays, adversarial
-fuzz rounds, the v3.5 DJ invariants, and the xbox-dj-midi verification suite.
+fuzz rounds, the v3.6 DJ invariants, and the xbox-dj-midi verification suite.
 Writes reports/latest.json and reports/latest.md. Exits non-zero when any
 oracle fails.
 """
