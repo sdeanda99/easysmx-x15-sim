@@ -4,7 +4,7 @@
   "description": "L3 jumps to Hotcue 1, A juggles Hc1 against Hc2, then R3 walks CLR HC1, CLR HC2, CLR HC3, and CLR HC4 (notes 51-54). Hotcue 5-8 clear as notes 61-64. Clears are hotcue pulses, not knob resets. L3 is a rising-edge jump, not scratch.",
   "controller": "EasySMX-X15",
   "sock": "/tmp/easysmx-x15-sim.sock",
-  "mapper": "Spatial Console v3.6",
+  "mapper": "Spatial Console v3.7",
   "steps": [
     {
       "id": "001_reset",

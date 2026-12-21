@@ -1,13 +1,13 @@
 {
   "harness": "x15-closed-loop",
-  "generated_at": "2026-12-19T03:33:46Z",
+  "generated_at": "2026-12-21T16:31:00Z",
   "iterations": 1,
   "ok": true,
   "score": {
-    "passed": 31,
+    "passed": 35,
     "failed": 0,
     "skipped": 0,
-    "total": 31,
+    "total": 35,
     "percent": 100.0,
     "ok": true
   },
@@ -83,29 +83,29 @@
         "events": 122,
         "focus": "D1_HC5"
       },
-      "duration_ms": 0
+      "duration_ms": 1
     },
     {
-      "name": "invariant: LB+RB+R3 resets 6 CCs, preserves Gain, no mirror jump",
+      "name": "invariant: LB+RB+R3 resets 5 CCs, pulses syncOff 65, preserves Gain & Rate",
       "status": "pass",
-      "detail": "one burst CC 2/3/4/5/10=64 and CC 7=100 on deck 1; Gain CC 1 stayed 83; focus stayed Vol D1",
-      "remediation": "On LB+RB+R3 rising edge, force-emit the six active-deck CCs (Volume default 100) and leave Gain (CC 1) unsent. Latch bumper_chord so neither bumper release mirror-jumps.",
+      "detail": "one burst CC 2/3/4/5=64 and CC 7=100 + note 65 on deck 1; Gain=83 Rate=83 kept; focus stayed Vol D1",
+      "remediation": "On LB+RB+R3 rising edge, force-emit the five active-deck CCs (EQ/Filter 64, Volume 100), pulse note 65 (syncOff), and leave Gain (CC 1) & Rate (CC 10) unsent. Latch bumper_chord so neither bumper release mirror-jumps.",
       "reproducer": null,
       "evidence": {
         "focus": "D1_VOL",
         "bursts": [
           {
             "channel": 0,
-            "index": 16,
-            "count": 6,
+            "index": 22,
+            "count": 5,
             "values": {
               "2": 64,
               "3": 64,
               "4": 64,
               "5": 64,
-              "7": 100,
-              "10": 64
-            }
+              "7": 100
+            },
+            "sync_off": true
           }
         ],
         "event": "RESET D1"
@@ -132,7 +132,7 @@
       "name": "invariant: R3 hotcue clear notes 51-54 and 61-64",
       "status": "pass",
       "detail": "Hc1..Hc8 on both decks emitted paired notes 51-54 and 61-64; R3 on Cue was silent",
-      "remediation": "R3 on a focused Hc1..Hc4 emits notes 51..54. R3 on Hc5..Hc8 emits notes 61..64. R3 on any other button emits nothing. LB+RB+R3 stays on the 6-knob reset path and does not touch Gain.",
+      "remediation": "R3 on a focused Hc1..Hc4 emits notes 51..54. R3 on Hc5..Hc8 emits notes 61..64. R3 on any other button emits nothing. LB+RB+R3 stays on the 5-knob + syncOff reset path and preserves Gain & Rate.",
       "reproducer": null,
       "evidence": {
         "last_event": "CLR HC1",
@@ -184,10 +184,58 @@
       "duration_ms": 0
     },
     {
+      "name": "invariant: LB+RB+RightStick dual-volume lever swap",
+      "status": "pass",
+      "detail": "6 opposite-direction ch0/ch1 CC 7 pairs; nav frozen; no mirror jump on release",
+      "remediation": "While LB+RB is held outside Library Mode, set vol_swap_active, freeze left-stick nav, and move ch0 CC 7 and ch1 CC 7 in opposite directions at 3x speed. Suppress mirror jump on release.",
+      "reproducer": null,
+      "evidence": {
+        "focus": "D1_PLAY",
+        "opp_pairs": 6,
+        "d1": 98,
+        "d2": 100
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "invariant: X+B/X+A drop-cut combos suppress Load & Beatloop",
+      "status": "pass",
+      "detail": "all 4 drop-cuts paired notes 66/67, cut CC 7 0/100, centered CC 8=64, mirrored focus; no 44/46",
+      "remediation": "Hold X then press B (note 66 Play) or A (note 67 HC1+Play): set x_used_for_loop, cut outgoing CC 7=0, raise incoming CC 7=100, center ch2 CC 8=64, mirror focus to incoming deck, and suppress both beatloop note 46 and Track Load note 44 on X release.",
+      "reproducer": null,
+      "evidence": {
+        "combos": [
+          [
+            0,
+            1,
+            66
+          ],
+          [
+            1,
+            0,
+            67
+          ],
+          [
+            0,
+            1,
+            67
+          ],
+          [
+            1,
+            0,
+            66
+          ]
+        ],
+        "focus": "D1_PLAY",
+        "event": "DROP->D1"
+      },
+      "duration_ms": 0
+    },
+    {
       "name": "scenario:deck_reset_chord.json",
       "status": "pass",
       "detail": "40 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 40,
@@ -199,7 +247,7 @@
       "name": "scenario:dj_mix_full.json",
       "status": "pass",
       "detail": "81 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 81,
@@ -211,7 +259,7 @@
       "name": "scenario:hotcue_clear_and_juggle.json",
       "status": "pass",
       "detail": "31 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 31,
@@ -223,7 +271,7 @@
       "name": "scenario:m1_m2_paddles.json",
       "status": "pass",
       "detail": "23 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 23,
@@ -235,7 +283,7 @@
       "name": "scenario:stress_1000hz_fuzz.json",
       "status": "pass",
       "detail": "121 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 121,
@@ -247,7 +295,7 @@
       "name": "scenario:usbc_fault_recovery.json",
       "status": "pass",
       "detail": "13 steps",
-      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+      "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
       "reproducer": null,
       "evidence": {
         "steps": 13,
@@ -288,34 +336,34 @@
         "tail": "Test project /home/slientbob/Projects/xbox-dj-midi/build\n    Start 1: mapper\n1/1 Test #1: mapper ...........................   Passed    0.00 sec\n\n100% tests passed out of 1\n\nTotal Test time (real) =   0.00 sec",
         "exit": 0
       },
-      "duration_ms": 9
+      "duration_ms": 12
     },
     {
       "name": "xbox-dj-midi --self-test + aseqdump",
       "status": "pass",
-      "detail": "71/71 checks passed",
+      "detail": "77/77 checks passed",
       "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
       "reproducer": null,
       "evidence": {
-        "events": 396,
-        "rows": 71,
+        "events": 436,
+        "rows": 77,
         "exit": 0,
-        "log_tail": "P9 right stick never moves cursor            focus unchanged                              Crossfader                                   PASS\nP9 right stick on [BTN] silent               0 events                                     0 events                                     PASS\nP10 A NoteOff safety mid-press jump          NoteOff ch0 36 once, none ch1                offs ch0=1 ch1=0                             PASS\nP11 D-pad up = library up tap                NoteOn+NoteOff ch2 44 once                   ons=1                                        PASS\nP11 D-pad down = library down tap            NoteOn+NoteOff ch2 45 once                   ons=1                                        PASS\n...(truncated)"
+        "log_tail": "P12 unique MIDI pairs                        19 CC pairs, 52 note pairs                   cc=19 notes=52                               PASS\nP12 graph walks intact                       every BFS step landed exactly                all steps exact                              PASS\nP12 ALSA delivery                            events_sent == generated, 0 errors           381 sent, 0 errors                           PASS\nP13 cue-play latch D1                        note 55 ch0, no beatloop, focus stays        CUE->PLAY D1                                 PASS\nP13 library enter tracks                     ch2 note 48, Tracks, LIBRARY D1, focus stays LIBRARY D1                                   PASS\n...(truncated)"
       },
-      "duration_ms": 4817
+      "duration_ms": 5024
     },
     {
       "name": "node tests/test_mixxx_mapping.mjs",
       "status": "pass",
-      "detail": "89/89",
-      "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (104 controls, 49 XboxDJ handlers).",
+      "detail": "97/97",
+      "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (110 controls, 52 XboxDJ handlers).",
       "reproducer": null,
       "evidence": {
         "fails": [],
         "exit": 0,
-        "tail": "PASS  Deck 2 Hotcue 7 clear pulse\nPASS  Deck 2 Hotcue 8 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloo...(truncated)"
+        "tail": "PASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloop calls, 0 activate calls]\nPASS  Deck 1 Drop Cut Play exits outgoing loop  [1 dropCutPlay events]\nPASS  Deck 1 Dr...(truncated)"
       },
-      "duration_ms": 35
+      "duration_ms": 36
     },
     {
       "name": "capture: no stuck NoteOn",
@@ -329,15 +377,15 @@
       "duration_ms": 0
     },
     {
-      "name": "capture: ultimate reset Volume 100",
+      "name": "capture: ultimate reset Volume 100 & syncOff 65",
       "status": "pass",
-      "detail": "ALSA capture contains the 6-CC burst including CC 7 = 100, Gain CC 1 is absent, and P7c passed",
-      "remediation": "LB+RB+R3 must force-emit CC 2,3,4,5,10 = 64 and CC 7 = 100 without emitting Gain CC 1. P7c must PASS (mirror jump suppressed, focus unchanged, planted Gain kept).",
+      "detail": "ALSA capture contains the 5-CC burst (CC 7=100, no CC 1/10) with paired note 65 on ch0/ch1; P7c passed",
+      "remediation": "LB+RB+R3 must force-emit CC 2,3,4,5 = 64 and CC 7 = 100, then pulse note 65 (syncOff), without emitting Gain CC 1 or Rate CC 10. P7c and Reset D2 syncOff must PASS.",
       "reproducer": null,
       "evidence": {
-        "bursts": 1,
+        "bursts": 2,
         "p7c": [
-          "P7c LB+RB+R3 Ultimate Reset D1               6 knobs reset, Gain kept, no CC1, RESET D1   lowered=84 gain=121 cc1=0 cc7=1 event=RESET D1 focused=Vol D1 PASS"
+          "P7c LB+RB+R3 Ultimate Reset D1               5 knobs reset, Gain+Rate kept, syncOff 65, RESET D1 lowered=84 gain=121 rate=121 cc1=0 cc10=0 cc7=1 syncOff=1 event=RESET D1 PASS"
         ]
       },
       "duration_ms": 0
@@ -424,6 +472,36 @@
       "duration_ms": 0
     },
     {
+      "name": "capture: LB+RB+RightStick dual-volume swap",
+      "status": "pass",
+      "detail": "Vol Swap row passed and capture shows 5 opposite-direction ch0/ch1 CC 7 pair(s)",
+      "remediation": "Hold LB+RB and deflect Right Stick: ch0 CC 7 and ch1 CC 7 must move in opposite directions at 3x speed, with no mirror jump on bumper release.",
+      "reproducer": null,
+      "evidence": {
+        "rows": [
+          "P13 v3.7 LB+RB+RStick Vol Swap"
+        ],
+        "opp_pairs": 5
+      },
+      "duration_ms": 0
+    },
+    {
+      "name": "capture: X+B/X+A drop-cut combos",
+      "status": "pass",
+      "detail": "all 4 Drop Cut rows passed; notes 66/67 paired on ch0/ch1 with CC 7 0/100 and ch2 CC 8=64",
+      "remediation": "Hold X then press B (note 66) or A (note 67): emit outgoing CC 7=0, incoming CC 7=100, ch2 CC 8=64, paired NoteOn+NoteOff on the incoming deck, and switch focus/active_deck.",
+      "reproducer": null,
+      "evidence": {
+        "rows": [
+          "P13 v3.7 X+B Drop Cut -> D2 Play",
+          "P13 v3.7 X+A Drop Cut -> D1 HC1",
+          "P13 v3.7 X+B Drop Cut -> D1 Play",
+          "P13 v3.7 X+A Drop Cut -> D2 HC1"
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
       "name": "xbox-dj-midi verify_e2e.py",
       "status": "pass",
       "detail": "7/7 checks passed",
@@ -431,19 +509,19 @@
       "reproducer": null,
       "evidence": {
         "exit": 0,
-        "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 RB CW scratch rewind                     CC ch1 11 < 64                               cc11=58                                      \u001b[32mPASS\u001b[0m\n      | P13 scratch release                          NoteOff 56, mirror suppressed                focus=Cue D1                                 \u001b[32mPASS\u001b[0m\n      | P13 L3 rising edge                ...(truncated)"
+        "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 v3.7 X+A Drop Cut -> D1 HC1              ch0 note 67, D2=0, D1=100, xf=64             DROP HC1 D1                                  \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+B Drop Cut -> D1 Play             ch0 note 66, D2=0, D1=100, active=1          DROP->D1                                     \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+A Drop Cut -> D2 HC1   ...(truncated)"
       },
-      "duration_ms": 4955
+      "duration_ms": 6014
     }
   ],
   "remediations": [],
   "iteration_scores": [
     {
       "iteration": 1,
-      "passed": 31,
+      "passed": 35,
       "failed": 0,
       "skipped": 0,
-      "total": 31,
+      "total": 35,
       "percent": 100.0,
       "ok": true
     }
@@ -452,10 +530,10 @@
     {
       "iteration": 1,
       "score": {
-        "passed": 31,
+        "passed": 35,
         "failed": 0,
         "skipped": 0,
-        "total": 31,
+        "total": 35,
         "percent": 100.0,
         "ok": true
       },
@@ -521,29 +599,29 @@
             "events": 122,
             "focus": "D1_HC5"
           },
-          "duration_ms": 0
+          "duration_ms": 1
         },
         {
-          "name": "invariant: LB+RB+R3 resets 6 CCs, preserves Gain, no mirror jump",
+          "name": "invariant: LB+RB+R3 resets 5 CCs, pulses syncOff 65, preserves Gain & Rate",
           "status": "pass",
-          "detail": "one burst CC 2/3/4/5/10=64 and CC 7=100 on deck 1; Gain CC 1 stayed 83; focus stayed Vol D1",
-          "remediation": "On LB+RB+R3 rising edge, force-emit the six active-deck CCs (Volume default 100) and leave Gain (CC 1) unsent. Latch bumper_chord so neither bumper release mirror-jumps.",
+          "detail": "one burst CC 2/3/4/5=64 and CC 7=100 + note 65 on deck 1; Gain=83 Rate=83 kept; focus stayed Vol D1",
+          "remediation": "On LB+RB+R3 rising edge, force-emit the five active-deck CCs (EQ/Filter 64, Volume 100), pulse note 65 (syncOff), and leave Gain (CC 1) & Rate (CC 10) unsent. Latch bumper_chord so neither bumper release mirror-jumps.",
           "reproducer": null,
           "evidence": {
             "focus": "D1_VOL",
             "bursts": [
               {
                 "channel": 0,
-                "index": 16,
-                "count": 6,
+                "index": 22,
+                "count": 5,
                 "values": {
                   "2": 64,
                   "3": 64,
                   "4": 64,
                   "5": 64,
-                  "7": 100,
-                  "10": 64
-                }
+                  "7": 100
+                },
+                "sync_off": true
               }
             ],
             "event": "RESET D1"
@@ -570,7 +648,7 @@
           "name": "invariant: R3 hotcue clear notes 51-54 and 61-64",
           "status": "pass",
           "detail": "Hc1..Hc8 on both decks emitted paired notes 51-54 and 61-64; R3 on Cue was silent",
-          "remediation": "R3 on a focused Hc1..Hc4 emits notes 51..54. R3 on Hc5..Hc8 emits notes 61..64. R3 on any other button emits nothing. LB+RB+R3 stays on the 6-knob reset path and does not touch Gain.",
+          "remediation": "R3 on a focused Hc1..Hc4 emits notes 51..54. R3 on Hc5..Hc8 emits notes 61..64. R3 on any other button emits nothing. LB+RB+R3 stays on the 5-knob + syncOff reset path and preserves Gain & Rate.",
           "reproducer": null,
           "evidence": {
             "last_event": "CLR HC1",
@@ -622,10 +700,58 @@
           "duration_ms": 0
         },
         {
+          "name": "invariant: LB+RB+RightStick dual-volume lever swap",
+          "status": "pass",
+          "detail": "6 opposite-direction ch0/ch1 CC 7 pairs; nav frozen; no mirror jump on release",
+          "remediation": "While LB+RB is held outside Library Mode, set vol_swap_active, freeze left-stick nav, and move ch0 CC 7 and ch1 CC 7 in opposite directions at 3x speed. Suppress mirror jump on release.",
+          "reproducer": null,
+          "evidence": {
+            "focus": "D1_PLAY",
+            "opp_pairs": 6,
+            "d1": 98,
+            "d2": 100
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "invariant: X+B/X+A drop-cut combos suppress Load & Beatloop",
+          "status": "pass",
+          "detail": "all 4 drop-cuts paired notes 66/67, cut CC 7 0/100, centered CC 8=64, mirrored focus; no 44/46",
+          "remediation": "Hold X then press B (note 66 Play) or A (note 67 HC1+Play): set x_used_for_loop, cut outgoing CC 7=0, raise incoming CC 7=100, center ch2 CC 8=64, mirror focus to incoming deck, and suppress both beatloop note 46 and Track Load note 44 on X release.",
+          "reproducer": null,
+          "evidence": {
+            "combos": [
+              [
+                0,
+                1,
+                66
+              ],
+              [
+                1,
+                0,
+                67
+              ],
+              [
+                0,
+                1,
+                67
+              ],
+              [
+                1,
+                0,
+                66
+              ]
+            ],
+            "focus": "D1_PLAY",
+            "event": "DROP->D1"
+          },
+          "duration_ms": 0
+        },
+        {
           "name": "scenario:deck_reset_chord.json",
           "status": "pass",
           "detail": "40 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 40,
@@ -637,7 +763,7 @@
           "name": "scenario:dj_mix_full.json",
           "status": "pass",
           "detail": "81 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 81,
@@ -649,7 +775,7 @@
           "name": "scenario:hotcue_clear_and_juggle.json",
           "status": "pass",
           "detail": "31 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 31,
@@ -661,7 +787,7 @@
           "name": "scenario:m1_m2_paddles.json",
           "status": "pass",
           "detail": "23 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 23,
@@ -673,7 +799,7 @@
           "name": "scenario:stress_1000hz_fuzz.json",
           "status": "pass",
           "detail": "121 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 121,
@@ -685,7 +811,7 @@
           "name": "scenario:usbc_fault_recovery.json",
           "status": "pass",
           "detail": "13 steps",
-          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.6 mapper. Axis values in telemetry must stay inside Hall bounds.",
+          "remediation": "Replay the scenario against the socket and compare expected_notes with the v3.7 mapper. Axis values in telemetry must stay inside Hall bounds.",
           "reproducer": null,
           "evidence": {
             "steps": 13,
@@ -726,34 +852,34 @@
             "tail": "Test project /home/slientbob/Projects/xbox-dj-midi/build\n    Start 1: mapper\n1/1 Test #1: mapper ...........................   Passed    0.00 sec\n\n100% tests passed out of 1\n\nTotal Test time (real) =   0.00 sec",
             "exit": 0
           },
-          "duration_ms": 9
+          "duration_ms": 12
         },
         {
           "name": "xbox-dj-midi --self-test + aseqdump",
           "status": "pass",
-          "detail": "71/71 checks passed",
+          "detail": "77/77 checks passed",
           "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
           "reproducer": null,
           "evidence": {
-            "events": 396,
-            "rows": 71,
+            "events": 436,
+            "rows": 77,
             "exit": 0,
-            "log_tail": "P9 right stick never moves cursor            focus unchanged                              Crossfader                                   PASS\nP9 right stick on [BTN] silent               0 events                                     0 events                                     PASS\nP10 A NoteOff safety mid-press jump          NoteOff ch0 36 once, none ch1                offs ch0=1 ch1=0                             PASS\nP11 D-pad up = library up tap                NoteOn+NoteOff ch2 44 once                   ons=1                                        PASS\nP11 D-pad down = library down tap            NoteOn+NoteOff ch2 45 once                   ons=1                                        PASS\n...(truncated)"
+            "log_tail": "P12 unique MIDI pairs                        19 CC pairs, 52 note pairs                   cc=19 notes=52                               PASS\nP12 graph walks intact                       every BFS step landed exactly                all steps exact                              PASS\nP12 ALSA delivery                            events_sent == generated, 0 errors           381 sent, 0 errors                           PASS\nP13 cue-play latch D1                        note 55 ch0, no beatloop, focus stays        CUE->PLAY D1                                 PASS\nP13 library enter tracks                     ch2 note 48, Tracks, LIBRARY D1, focus stays LIBRARY D1                                   PASS\n...(truncated)"
           },
-          "duration_ms": 4817
+          "duration_ms": 5024
         },
         {
           "name": "node tests/test_mixxx_mapping.mjs",
           "status": "pass",
-          "detail": "89/89",
-          "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (104 controls, 49 XboxDJ handlers).",
+          "detail": "97/97",
+          "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (110 controls, 52 XboxDJ handlers).",
           "reproducer": null,
           "evidence": {
             "fails": [],
             "exit": 0,
-            "tail": "PASS  Deck 2 Hotcue 7 clear pulse\nPASS  Deck 2 Hotcue 8 clear pulse\nPASS  Deck 2 PFL\nPASS  Deck 2 Beatloop pulse\nPASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloo...(truncated)"
+            "tail": "PASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloop calls, 0 activate calls]\nPASS  Deck 1 Drop Cut Play exits outgoing loop  [1 dropCutPlay events]\nPASS  Deck 1 Dr...(truncated)"
           },
-          "duration_ms": 35
+          "duration_ms": 36
         },
         {
           "name": "capture: no stuck NoteOn",
@@ -767,15 +893,15 @@
           "duration_ms": 0
         },
         {
-          "name": "capture: ultimate reset Volume 100",
+          "name": "capture: ultimate reset Volume 100 & syncOff 65",
           "status": "pass",
-          "detail": "ALSA capture contains the 6-CC burst including CC 7 = 100, Gain CC 1 is absent, and P7c passed",
-          "remediation": "LB+RB+R3 must force-emit CC 2,3,4,5,10 = 64 and CC 7 = 100 without emitting Gain CC 1. P7c must PASS (mirror jump suppressed, focus unchanged, planted Gain kept).",
+          "detail": "ALSA capture contains the 5-CC burst (CC 7=100, no CC 1/10) with paired note 65 on ch0/ch1; P7c passed",
+          "remediation": "LB+RB+R3 must force-emit CC 2,3,4,5 = 64 and CC 7 = 100, then pulse note 65 (syncOff), without emitting Gain CC 1 or Rate CC 10. P7c and Reset D2 syncOff must PASS.",
           "reproducer": null,
           "evidence": {
-            "bursts": 1,
+            "bursts": 2,
             "p7c": [
-              "P7c LB+RB+R3 Ultimate Reset D1               6 knobs reset, Gain kept, no CC1, RESET D1   lowered=84 gain=121 cc1=0 cc7=1 event=RESET D1 focused=Vol D1 PASS"
+              "P7c LB+RB+R3 Ultimate Reset D1               5 knobs reset, Gain+Rate kept, syncOff 65, RESET D1 lowered=84 gain=121 rate=121 cc1=0 cc10=0 cc7=1 syncOff=1 event=RESET D1 PASS"
             ]
           },
           "duration_ms": 0
@@ -862,6 +988,36 @@
           "duration_ms": 0
         },
         {
+          "name": "capture: LB+RB+RightStick dual-volume swap",
+          "status": "pass",
+          "detail": "Vol Swap row passed and capture shows 5 opposite-direction ch0/ch1 CC 7 pair(s)",
+          "remediation": "Hold LB+RB and deflect Right Stick: ch0 CC 7 and ch1 CC 7 must move in opposite directions at 3x speed, with no mirror jump on bumper release.",
+          "reproducer": null,
+          "evidence": {
+            "rows": [
+              "P13 v3.7 LB+RB+RStick Vol Swap"
+            ],
+            "opp_pairs": 5
+          },
+          "duration_ms": 0
+        },
+        {
+          "name": "capture: X+B/X+A drop-cut combos",
+          "status": "pass",
+          "detail": "all 4 Drop Cut rows passed; notes 66/67 paired on ch0/ch1 with CC 7 0/100 and ch2 CC 8=64",
+          "remediation": "Hold X then press B (note 66) or A (note 67): emit outgoing CC 7=0, incoming CC 7=100, ch2 CC 8=64, paired NoteOn+NoteOff on the incoming deck, and switch focus/active_deck.",
+          "reproducer": null,
+          "evidence": {
+            "rows": [
+              "P13 v3.7 X+B Drop Cut -> D2 Play",
+              "P13 v3.7 X+A Drop Cut -> D1 HC1",
+              "P13 v3.7 X+B Drop Cut -> D1 Play",
+              "P13 v3.7 X+A Drop Cut -> D2 HC1"
+            ]
+          },
+          "duration_ms": 0
+        },
+        {
           "name": "xbox-dj-midi verify_e2e.py",
           "status": "pass",
           "detail": "7/7 checks passed",
@@ -869,9 +1025,9 @@
           "reproducer": null,
           "evidence": {
             "exit": 0,
-            "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 RB CW scratch rewind                     CC ch1 11 < 64                               cc11=58                                      \u001b[32mPASS\u001b[0m\n      | P13 scratch release                          NoteOff 56, mirror suppressed                focus=Cue D1                                 \u001b[32mPASS\u001b[0m\n      | P13 L3 rising edge                ...(truncated)"
+            "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 v3.7 X+A Drop Cut -> D1 HC1              ch0 note 67, D2=0, D1=100, xf=64             DROP HC1 D1                                  \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+B Drop Cut -> D1 Play             ch0 note 66, D2=0, D1=100, active=1          DROP->D1                                     \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+A Drop Cut -> D2 HC1   ...(truncated)"
           },
-          "duration_ms": 4955
+          "duration_ms": 6014
         }
       ]
     }

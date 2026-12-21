@@ -4,7 +4,7 @@
   "description": "M1 -> dpad_left -> Vol, then M2 -> dpad_right -> Play, on Deck 1 and again on Deck 2 after an RB mirror. The paddle press and the logical dpad press are both on the wire.",
   "controller": "EasySMX-X15",
   "sock": "/tmp/easysmx-x15-sim.sock",
-  "mapper": "Spatial Console v3.6",
+  "mapper": "Spatial Console v3.7",
   "steps": [
     {
       "id": "001_reset",
