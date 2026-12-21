@@ -5,9 +5,9 @@ Wire contract (shared with the core daemon and the scenario player):
   Unix stream socket /tmp/easysmx-x15-sim.sock, one JSON object per line.
   UDP telemetry JSON to 127.0.0.1:45822.
 
-The DJ invariants follow Spatial Console v3.7 in the sibling project
+The DJ invariants follow Spatial Console v3.8 in the sibling project
 /home/slientbob/Projects/xbox-dj-midi (45-node LateNight graph, 3-stage library,
-dual-volume swap, drop-cut combos, sync-off deck reset).
+dual-volume swap, drop-cut combos, sync-off deck reset, relative CC 10 tempo/rate).
 """
 
 from __future__ import annotations
@@ -388,10 +388,10 @@ def _named_checks(rows: list[dict], pred: Callable[[str], bool]) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Spec mapper (Spatial Console v3.7, 45 nodes, 3-stage library, vol swap, drop cuts).
-# Used to score scripted motifs and to shrink a controller sequence when an invariant
-# fails. The C++ mapper in xbox-dj-midi remains the implementation under test via
-# ctest / --self-test.
+# Spec mapper (Spatial Console v3.8, 45 nodes, 3-stage library, vol swap, drop cuts,
+# relative CC 10 tempo/rate). Used to score scripted motifs and to shrink a controller
+# sequence when an invariant fails. The C++ mapper in xbox-dj-midi remains the
+# implementation under test via ctest / --self-test.
 # ---------------------------------------------------------------------------
 
 def _node(name, deck, knob, ch, cc, note, default, horizontal, up, down, left, right, mirror):
@@ -527,6 +527,7 @@ class SpecMapper:
         self.scratch_angle_valid = False
         self.scratch_last_angle = 0.0
         self.scratch_accum = 0.0
+        self.rate_accum = [0.0, 0.0]
         self.knobs: dict[tuple[int, int], dict] = {}
         self.last_event = ""
         for node in NODES.values():
@@ -930,15 +931,32 @@ class SpecMapper:
                 self._emit_cc(out, 0, 7, int(round(k1["value"])), k1)
                 self._emit_cc(out, 1, 7, int(round(k2["value"])), k2)
         elif (not scratch_gate) and (not self._library_on()) and node["knob"]:
-            if node["horizontal"]:
-                d = float(pad.rightx) if abs(pad.rightx) >= self.deadzone else -float(pad.righty)
+            if self.focus in ("D1_RATE", "D2_RATE"):
+                ch = node["ch"]
+                shaped = self._shape_stick(-float(pad.righty))
+                if shaped == 0.0:
+                    self.rate_accum[ch] = 0.0
+                else:
+                    self.rate_accum[ch] += shaped * step
+                    delta = int(math.trunc(self.rate_accum[ch]))
+                    if delta != 0:
+                        self.rate_accum[ch] -= float(delta)
+                        delta = max(-63, min(63, delta))
+                        # Relative tempo/rate encoder: unconditionally emit every non-zero tick.
+                        out.append({"type": "cc", "ch": ch, "data1": 10, "data2": 64 + delta})
+                        k = self.knobs[(ch, 10)]
+                        k["value"] = min(127.0, max(0.0, k["value"] + float(delta)))
+                        k["sent"] = int(round(k["value"]))
             else:
-                d = -float(pad.righty)
-            shaped = self._shape_stick(d)
-            if shaped != 0.0:
-                slot = self.knobs[(node["ch"], node["cc"])]
-                slot["value"] = min(127.0, max(0.0, slot["value"] + shaped * step))
-                self._emit_cc(out, node["ch"], node["cc"], int(round(slot["value"])), slot)
+                if node["horizontal"]:
+                    d = float(pad.rightx) if abs(pad.rightx) >= self.deadzone else -float(pad.righty)
+                else:
+                    d = -float(pad.righty)
+                shaped = self._shape_stick(d)
+                if shaped != 0.0:
+                    slot = self.knobs[(node["ch"], node["cc"])]
+                    slot["value"] = min(127.0, max(0.0, slot["value"] + shaped * step))
+                    self._emit_cc(out, node["ch"], node["cc"], int(round(slot["value"])), slot)
 
         if pad.a and not self.prev["a"]:
             if ovr != 0:
@@ -1114,6 +1132,8 @@ class SpecMapper:
                 cur = NODES[self.focus]
                 hc = self._hotcue_index(cur["name"])
                 if cur["knob"]:
+                    if self.focus in ("D1_RATE", "D2_RATE"):
+                        self.rate_accum[cur["ch"]] = 0.0
                     slot = self.knobs[(cur["ch"], cur["cc"])]
                     slot["value"] = float(cur["default"])
                     slot["sent"] = int(cur["default"])
@@ -1448,6 +1468,32 @@ def motif_drop_cut() -> list[Pad]:
     return frames
 
 
+def motif_relative_rate() -> list[Pad]:
+    """Relative CC 10 tempo/rate nudges (non-dedup ticks != 64) and R3 reset to 64 on both decks."""
+    frames = []
+    # Walk CROSSFADER -> D1_VOL -> D1_GAIN -> D1_EQ_HIGH -> D1_EQ_MID -> D1_RATE.
+    frames.append(_edge(_neutral(), dpad_left=True))
+    frames.append(_neutral())
+    for lx, ly in ((0.0, -1.0), (-1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
+        frames.append(_edge(_neutral(), leftx=lx, lefty=ly))
+        frames.append(_neutral())
+    # Push up on D1_RATE (6 frames -> repeated >64 ticks with duplicates, no 64).
+    for _ in range(6):
+        frames.append(_edge(_neutral(), righty=-1.0))
+    frames.append(_neutral())  # clears rate_accum[0]
+    frames.append(_edge(_neutral(), r3=True))  # explicit CC 10 = 64 reset on ch0
+    frames.append(_neutral())
+    # Mirror to D2_RATE via RB tap, then push down (6 frames -> repeated <64 ticks).
+    frames.append(_edge(_neutral(), rb=True))
+    frames.append(_neutral())
+    for _ in range(6):
+        frames.append(_edge(_neutral(), righty=1.0))
+    frames.append(_neutral())  # clears rate_accum[1]
+    frames.append(_edge(_neutral(), r3=True))  # explicit CC 10 = 64 reset on ch1
+    frames.append(_neutral())
+    return frames
+
+
 def scenario_from_pads(name: str, frames: list[Pad], delay_ms: int = 20) -> dict:
     steps = []
     for pad in frames:
@@ -1527,7 +1573,7 @@ def _apply_paddle(pad: Pad, buttons: dict, remap: dict) -> None:
 
 
 def run_spec_invariants() -> list[OracleResult]:
-    """DJ invariants scored on the v3.7 motif sequences."""
+    """DJ invariants scored on the v3.8 motif sequences."""
     started = time.perf_counter()
     results = []
 
@@ -1956,6 +2002,46 @@ def run_spec_invariants() -> list[OracleResult]:
         "both beatloop note 46 and Track Load note 44 on X release.",
         None if not dc_issues else scenario_from_pads("repro-drop-cut", dc_frames),
         {"combos": seen_combos, "focus": dc_mapper.focus, "event": dc_mapper.last_event},
+        started,
+    ))
+
+    started = time.perf_counter()
+    rr_frames = motif_relative_rate()
+    rr_mapper = SpecMapper()
+    rr_events: list[dict] = []
+    rr_issues: list[str] = []
+    accum_cleared = {0: False, 1: False}
+    for pad in rr_frames:
+        ev = rr_mapper.update(pad, 20)
+        rr_events.extend(ev)
+        if pad.righty == 0.0 and rr_mapper.focus == "D1_RATE" and rr_mapper.rate_accum[0] == 0.0:
+            accum_cleared[0] = True
+        if pad.righty == 0.0 and rr_mapper.focus == "D2_RATE" and rr_mapper.rate_accum[1] == 0.0:
+            accum_cleared[1] = True
+    ch0_cc10 = [int(e["data2"]) for e in rr_events if e["type"] == "cc" and int(e["ch"]) == 0 and int(e["data1"]) == 10]
+    ch1_cc10 = [int(e["data2"]) for e in rr_events if e["type"] == "cc" and int(e["ch"]) == 1 and int(e["data1"]) == 10]
+    if len(ch0_cc10) < 5 or any(v <= 64 for v in ch0_cc10[:-1]) or ch0_cc10[-1] != 64:
+        rr_issues.append(f"D1 relative CC 10 trace unexpected: {ch0_cc10}")
+    elif not any(ch0_cc10[i] == ch0_cc10[i - 1] for i in range(1, len(ch0_cc10) - 1)):
+        rr_issues.append(f"D1 relative CC 10 ticks were deduplicated: {ch0_cc10}")
+    if len(ch1_cc10) < 5 or any(v >= 64 for v in ch1_cc10[:-1]) or ch1_cc10[-1] != 64:
+        rr_issues.append(f"D2 relative CC 10 trace unexpected: {ch1_cc10}")
+    elif not any(ch1_cc10[i] == ch1_cc10[i - 1] for i in range(1, len(ch1_cc10) - 1)):
+        rr_issues.append(f"D2 relative CC 10 ticks were deduplicated: {ch1_cc10}")
+    if rr_mapper.knob_value(0, 10) != 64 or rr_mapper.knob_value(1, 10) != 64:
+        rr_issues.append(f"R3 did not reset latched rate knobs to 64 (d1={rr_mapper.knob_value(0, 10)}, d2={rr_mapper.knob_value(1, 10)})")
+    if rr_mapper.rate_accum != [0.0, 0.0] or not all(accum_cleared.values()):
+        rr_issues.append(f"rate_accum was not cleared on neutral/R3 ({rr_mapper.rate_accum})")
+    results.append(_result(
+        "invariant: relative CC 10 tempo/rate lever + R3 reset 64",
+        "fail" if rr_issues else "pass",
+        f"D1 ticks={ch0_cc10[:-1]}->64; D2 ticks={ch1_cc10[:-1]}->64; non-dedup and rate_accum reset"
+        if not rr_issues else "; ".join(rr_issues[:8]),
+        "On D1_RATE/D2_RATE, accumulate fractional right-stick ticks in rate_accum[ch] and emit "
+        "every non-zero delta unconditionally as CC 10 = 64 + delta (never 64). Clear rate_accum[ch] "
+        "when stick returns to deadzone or on R3 quick reset (which emits CC 10 = 64).",
+        None if not rr_issues else scenario_from_pads("repro-relative-rate", rr_frames),
+        {"ch0_cc10": ch0_cc10, "ch1_cc10": ch1_cc10, "focus": rr_mapper.focus},
         started,
     ))
     return results
@@ -3372,6 +3458,7 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
             "capture: 3-stage library and DeckPick load",
             "capture: LB+RB+RightStick dual-volume swap",
             "capture: X+B/X+A drop-cut combos",
+            "capture: relative CC 10 tempo/rate + R3 reset",
         ):
             results.append(_result(name, "skip", "self-test capture unavailable",
                                    "Re-run --self-test with aseqdump attached."))
@@ -3609,6 +3696,41 @@ def _capture_invariants(events: list[dict], rows: list[dict], log: str) -> list[
         "Hold X then press B (note 66) or A (note 67): emit outgoing CC 7=0, incoming CC 7=100, "
         "ch2 CC 8=64, paired NoteOn+NoteOff on the incoming deck, and switch focus/active_deck.",
         evidence={"rows": [row["name"] for row in dc_rows]},
+    ))
+
+    rel_rows = _named_checks(rows, lambda name: "relative cc10" in name.lower())
+    rel_issues = []
+    if not rel_rows:
+        rel_issues.append("self-test report has no v3.8 relative CC10 row")
+    elif any(not row["ok"] for row in rel_rows):
+        rel_issues.append("relative CC10 row failed: " + ", ".join(
+            row["name"] for row in rel_rows if not row["ok"]))
+    dup_rel = False
+    has_rst64 = False
+    if events:
+        ch1_cc10 = [
+            int(e["data2"]) for e in events
+            if e.get("type") == "cc" and int(e["ch"]) == 1 and int(e["data1"]) == 10
+        ]
+        for i in range(1, len(ch1_cc10)):
+            if ch1_cc10[i] < 64 and ch1_cc10[i] == ch1_cc10[i - 1]:
+                dup_rel = True
+                break
+        has_rst64 = 64 in ch1_cc10
+        if not dup_rel:
+            rel_issues.append(f"capture ch1 CC 10 lacks repeated <64 relative ticks: {ch1_cc10[-12:]}")
+        if not has_rst64:
+            rel_issues.append("capture ch1 CC 10 lacks explicit R3 reset value 64")
+    else:
+        rel_issues.append("no events")
+    results.append(_result(
+        "capture: relative CC 10 tempo/rate + R3 reset",
+        "fail" if rel_issues else "pass",
+        "v3.8 relative CC10 row passed; capture shows repeated <64 ticks and explicit R3 reset 64"
+        if not rel_issues else "; ".join(rel_issues[:6]),
+        "On D1_RATE/D2_RATE, emit non-deduplicated relative CC 10 ticks (64 + delta, never 64) "
+        "and emit CC 10 = 64 on R3 quick reset.",
+        evidence={"rows": [row["name"] for row in rel_rows], "dup_lt64": dup_rel, "rst64": has_rst64},
     ))
     return results
 

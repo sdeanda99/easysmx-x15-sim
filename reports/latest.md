@@ -1,8 +1,8 @@
 # X15 closed-loop verification
 
-Generated 2026-12-21T16:31:00Z from 1 iteration(s).
+Generated 2026-12-21T18:24:23Z from 1 iteration(s).
 
-Score **100.0%** — 35 passed, 0 failed, 0 skipped.
+Score **100.0%** — 37 passed, 0 failed, 0 skipped.
 
 - Simulator: `started` (`/home/slientbob/Projects/easysmx-x15-sim/build/x15-sim`)
 - Socket: `/tmp/easysmx-x15-sim.sock`
@@ -32,6 +32,7 @@ No failed oracles. Nothing to change in the simulator or the DJ mapper.
 | pass | invariant: 3-stage library browser and DeckPick load | Start opens Tracks; Sidebar and DeckPick walk with B-back; A loads the picked deck |
 | pass | invariant: LB+RB+RightStick dual-volume lever swap | 6 opposite-direction ch0/ch1 CC 7 pairs; nav frozen; no mirror jump on release |
 | pass | invariant: X+B/X+A drop-cut combos suppress Load & Beatloop | all 4 drop-cuts paired notes 66/67, cut CC 7 0/100, centered CC 8=64, mirrored focus; no 44/46 |
+| pass | invariant: relative CC 10 tempo/rate lever + R3 reset 64 | D1 ticks=[67, 67, 67, 67, 67, 68]->64; D2 ticks=[61, 61, 61, 61, 61, 60]->64; non-dedup and rate_accum reset |
 | pass | scenario:deck_reset_chord.json | 40 steps |
 | pass | scenario:dj_mix_full.json | 81 steps |
 | pass | scenario:hotcue_clear_and_juggle.json | 31 steps |
@@ -41,8 +42,8 @@ No failed oracles. Nothing to change in the simulator or the DJ mapper.
 | pass | fuzz: simulator contract | 6 adversarial rounds, 0 contract violations |
 | pass | fuzz: DJ invariant mash | 24 random pad traces left no stuck notes and no X-hold Track Load |
 | pass | xbox-dj-midi ctest | 100% tests passed out of 1 |
-| pass | xbox-dj-midi --self-test + aseqdump | 77/77 checks passed |
-| pass | node tests/test_mixxx_mapping.mjs | 97/97 |
+| pass | xbox-dj-midi --self-test + aseqdump | 78/78 checks passed |
+| pass | node tests/test_mixxx_mapping.mjs | 99/99 |
 | pass | capture: no stuck NoteOn | cue/hotcue NoteOn balances to NoteOff across the ALSA capture |
 | pass | capture: ultimate reset Volume 100 & syncOff 65 | ALSA capture contains the 5-CC burst (CC 7=100, no CC 1/10) with paired note 65 on ch0/ch1; P7c passed |
 | pass | capture: R3 hotcue clear 51-54 and 61-64 | notes 51-54 and 61-64 are paired NoteOn/NoteOff pulses |
@@ -52,9 +53,10 @@ No failed oracles. Nothing to change in the simulator or the DJ mapper.
 | pass | capture: 3-stage library and DeckPick load | P13 library rows passed and ch2 notes 48-52 are in the ALSA capture |
 | pass | capture: LB+RB+RightStick dual-volume swap | Vol Swap row passed and capture shows 5 opposite-direction ch0/ch1 CC 7 pair(s) |
 | pass | capture: X+B/X+A drop-cut combos | all 4 Drop Cut rows passed; notes 66/67 paired on ch0/ch1 with CC 7 0/100 and ch2 CC 8=64 |
+| pass | capture: relative CC 10 tempo/rate + R3 reset | v3.8 relative CC10 row passed; capture shows repeated <64 ticks and explicit R3 reset 64 |
 | pass | xbox-dj-midi verify_e2e.py | 7/7 checks passed |
 
 ## Iteration scores
 
-- Iteration 1: 100.0% (35 pass / 0 fail / 0 skip)
+- Iteration 1: 100.0% (37 pass / 0 fail / 0 skip)
 

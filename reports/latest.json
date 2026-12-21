@@ -1,13 +1,13 @@
 {
   "harness": "x15-closed-loop",
-  "generated_at": "2026-12-21T16:31:00Z",
+  "generated_at": "2026-12-21T18:24:23Z",
   "iterations": 1,
   "ok": true,
   "score": {
-    "passed": 35,
+    "passed": 37,
     "failed": 0,
     "skipped": 0,
-    "total": 35,
+    "total": 37,
     "percent": 100.0,
     "ok": true
   },
@@ -232,6 +232,35 @@
       "duration_ms": 0
     },
     {
+      "name": "invariant: relative CC 10 tempo/rate lever + R3 reset 64",
+      "status": "pass",
+      "detail": "D1 ticks=[67, 67, 67, 67, 67, 68]->64; D2 ticks=[61, 61, 61, 61, 61, 60]->64; non-dedup and rate_accum reset",
+      "remediation": "On D1_RATE/D2_RATE, accumulate fractional right-stick ticks in rate_accum[ch] and emit every non-zero delta unconditionally as CC 10 = 64 + delta (never 64). Clear rate_accum[ch] when stick returns to deadzone or on R3 quick reset (which emits CC 10 = 64).",
+      "reproducer": null,
+      "evidence": {
+        "ch0_cc10": [
+          67,
+          67,
+          67,
+          67,
+          67,
+          68,
+          64
+        ],
+        "ch1_cc10": [
+          61,
+          61,
+          61,
+          61,
+          61,
+          60,
+          64
+        ],
+        "focus": "D2_RATE"
+      },
+      "duration_ms": 0
+    },
+    {
       "name": "scenario:deck_reset_chord.json",
       "status": "pass",
       "detail": "40 steps",
@@ -241,7 +270,7 @@
         "steps": 40,
         "sim": true
       },
-      "duration_ms": 26
+      "duration_ms": 27
     },
     {
       "name": "scenario:dj_mix_full.json",
@@ -341,29 +370,29 @@
     {
       "name": "xbox-dj-midi --self-test + aseqdump",
       "status": "pass",
-      "detail": "77/77 checks passed",
+      "detail": "78/78 checks passed",
       "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
       "reproducer": null,
       "evidence": {
-        "events": 436,
-        "rows": 77,
+        "events": 443,
+        "rows": 78,
         "exit": 0,
-        "log_tail": "P12 unique MIDI pairs                        19 CC pairs, 52 note pairs                   cc=19 notes=52                               PASS\nP12 graph walks intact                       every BFS step landed exactly                all steps exact                              PASS\nP12 ALSA delivery                            events_sent == generated, 0 errors           381 sent, 0 errors                           PASS\nP13 cue-play latch D1                        note 55 ch0, no beatloop, focus stays        CUE->PLAY D1                                 PASS\nP13 library enter tracks                     ch2 note 48, Tracks, LIBRARY D1, focus stays LIBRARY D1                                   PASS\n...(truncated)"
+        "log_tail": "P12 graph walks intact                       every BFS step landed exactly                all steps exact                              PASS\nP12 ALSA delivery                            events_sent == generated, 0 errors           381 sent, 0 errors                           PASS\nP13 cue-play latch D1                        note 55 ch0, no beatloop, focus stays        CUE->PLAY D1                                 PASS\nP13 library enter tracks                     ch2 note 48, Tracks, LIBRARY D1, focus stays LIBRARY D1                                   PASS\nP13 library B to sidebar                     ch2 note 49, LIBRARY SIDEBAR, no beatloop    LIBRARY SIDEBAR                              PASS\n...(truncated)"
       },
-      "duration_ms": 5024
+      "duration_ms": 5128
     },
     {
       "name": "node tests/test_mixxx_mapping.mjs",
       "status": "pass",
-      "detail": "97/97",
+      "detail": "99/99",
       "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (110 controls, 52 XboxDJ handlers).",
       "reproducer": null,
       "evidence": {
         "fails": [],
         "exit": 0,
-        "tail": "PASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloop calls, 0 activate calls]\nPASS  Deck 1 Drop Cut Play exits outgoing loop  [1 dropCutPlay events]\nPASS  Deck 1 Dr...(truncated)"
+        "tail": "PASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloop calls, 0 activate calls]\nPASS  Deck 1 Drop Cut Play exits outgoing loop  [1 dropCutPlay events]\nPASS  Deck 1 Drop Cut Hotcue 1  [1 dropCutHotcue1 events]\nPASS  ...(truncated)"
       },
-      "duration_ms": 36
+      "duration_ms": 40
     },
     {
       "name": "capture: no stuck NoteOn",
@@ -385,7 +414,7 @@
       "evidence": {
         "bursts": 2,
         "p7c": [
-          "P7c LB+RB+R3 Ultimate Reset D1               5 knobs reset, Gain+Rate kept, syncOff 65, RESET D1 lowered=84 gain=121 rate=121 cc1=0 cc10=0 cc7=1 syncOff=1 event=RESET D1 PASS"
+          "P7c LB+RB+R3 Ultimate Reset D1               5 knobs reset, Gain+Rate kept, syncOff 65, RESET D1 lowered=84 gain=121 rate=120 cc1=0 cc10=0 cc7=1 syncOff=1 event=RESET D1 PASS"
         ]
       },
       "duration_ms": 0
@@ -502,6 +531,21 @@
       "duration_ms": 0
     },
     {
+      "name": "capture: relative CC 10 tempo/rate + R3 reset",
+      "status": "pass",
+      "detail": "v3.8 relative CC10 row passed; capture shows repeated <64 ticks and explicit R3 reset 64",
+      "remediation": "On D1_RATE/D2_RATE, emit non-deduplicated relative CC 10 ticks (64 + delta, never 64) and emit CC 10 = 64 on R3 quick reset.",
+      "reproducer": null,
+      "evidence": {
+        "rows": [
+          "P13 v3.8 relative CC10 + R3 reset"
+        ],
+        "dup_lt64": true,
+        "rst64": true
+      },
+      "duration_ms": 0
+    },
+    {
       "name": "xbox-dj-midi verify_e2e.py",
       "status": "pass",
       "detail": "7/7 checks passed",
@@ -509,19 +553,19 @@
       "reproducer": null,
       "evidence": {
         "exit": 0,
-        "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 v3.7 X+A Drop Cut -> D1 HC1              ch0 note 67, D2=0, D1=100, xf=64             DROP HC1 D1                                  \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+B Drop Cut -> D1 Play             ch0 note 66, D2=0, D1=100, active=1          DROP->D1                                     \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+A Drop Cut -> D2 HC1   ...(truncated)"
+        "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 v3.7 X+B Drop Cut -> D1 Play             ch0 note 66, D2=0, D1=100, active=1          DROP->D1                                     \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+A Drop Cut -> D2 HC1              ch1 note 67, D1=0, D2=100, active=2          DROP HC1 D2                                  \u001b[32mPASS\u001b[0m\n      | P13 v3.8 relative CC10 + R3 reset ...(truncated)"
       },
-      "duration_ms": 6014
+      "duration_ms": 5809
     }
   ],
   "remediations": [],
   "iteration_scores": [
     {
       "iteration": 1,
-      "passed": 35,
+      "passed": 37,
       "failed": 0,
       "skipped": 0,
-      "total": 35,
+      "total": 37,
       "percent": 100.0,
       "ok": true
     }
@@ -530,10 +574,10 @@
     {
       "iteration": 1,
       "score": {
-        "passed": 35,
+        "passed": 37,
         "failed": 0,
         "skipped": 0,
-        "total": 35,
+        "total": 37,
         "percent": 100.0,
         "ok": true
       },
@@ -748,6 +792,35 @@
           "duration_ms": 0
         },
         {
+          "name": "invariant: relative CC 10 tempo/rate lever + R3 reset 64",
+          "status": "pass",
+          "detail": "D1 ticks=[67, 67, 67, 67, 67, 68]->64; D2 ticks=[61, 61, 61, 61, 61, 60]->64; non-dedup and rate_accum reset",
+          "remediation": "On D1_RATE/D2_RATE, accumulate fractional right-stick ticks in rate_accum[ch] and emit every non-zero delta unconditionally as CC 10 = 64 + delta (never 64). Clear rate_accum[ch] when stick returns to deadzone or on R3 quick reset (which emits CC 10 = 64).",
+          "reproducer": null,
+          "evidence": {
+            "ch0_cc10": [
+              67,
+              67,
+              67,
+              67,
+              67,
+              68,
+              64
+            ],
+            "ch1_cc10": [
+              61,
+              61,
+              61,
+              61,
+              61,
+              60,
+              64
+            ],
+            "focus": "D2_RATE"
+          },
+          "duration_ms": 0
+        },
+        {
           "name": "scenario:deck_reset_chord.json",
           "status": "pass",
           "detail": "40 steps",
@@ -757,7 +830,7 @@
             "steps": 40,
             "sim": true
           },
-          "duration_ms": 26
+          "duration_ms": 27
         },
         {
           "name": "scenario:dj_mix_full.json",
@@ -857,29 +930,29 @@
         {
           "name": "xbox-dj-midi --self-test + aseqdump",
           "status": "pass",
-          "detail": "77/77 checks passed",
+          "detail": "78/78 checks passed",
           "remediation": "Run with a subscriber attached (`aseqdump -p 'Xbox DJ MIDI:Xbox DJ MIDI'`) before the 5s wait expires. A failing CHECK row names the mapper rule to fix.",
           "reproducer": null,
           "evidence": {
-            "events": 436,
-            "rows": 77,
+            "events": 443,
+            "rows": 78,
             "exit": 0,
-            "log_tail": "P12 unique MIDI pairs                        19 CC pairs, 52 note pairs                   cc=19 notes=52                               PASS\nP12 graph walks intact                       every BFS step landed exactly                all steps exact                              PASS\nP12 ALSA delivery                            events_sent == generated, 0 errors           381 sent, 0 errors                           PASS\nP13 cue-play latch D1                        note 55 ch0, no beatloop, focus stays        CUE->PLAY D1                                 PASS\nP13 library enter tracks                     ch2 note 48, Tracks, LIBRARY D1, focus stays LIBRARY D1                                   PASS\n...(truncated)"
+            "log_tail": "P12 graph walks intact                       every BFS step landed exactly                all steps exact                              PASS\nP12 ALSA delivery                            events_sent == generated, 0 errors           381 sent, 0 errors                           PASS\nP13 cue-play latch D1                        note 55 ch0, no beatloop, focus stays        CUE->PLAY D1                                 PASS\nP13 library enter tracks                     ch2 note 48, Tracks, LIBRARY D1, focus stays LIBRARY D1                                   PASS\nP13 library B to sidebar                     ch2 note 49, LIBRARY SIDEBAR, no beatloop    LIBRARY SIDEBAR                              PASS\n...(truncated)"
           },
-          "duration_ms": 5024
+          "duration_ms": 5128
         },
         {
           "name": "node tests/test_mixxx_mapping.mjs",
           "status": "pass",
-          "detail": "97/97",
+          "detail": "99/99",
           "remediation": "The Mixxx XML+JS preset must dispatch every captured NoteOn/NoteOff/CC, including cue/hotcue press+release, hotcue clear 51-54 and 61-64, scratch note 56, library notes 48-52 on channel 2, and the Volume CC. The script's own N/N line is the pass count (110 controls, 52 XboxDJ handlers).",
           "reproducer": null,
           "evidence": {
             "fails": [],
             "exit": 0,
-            "tail": "PASS  Deck 2 Loop Double\nPASS  Deck 2 Loop Halve\nPASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloop calls, 0 activate calls]\nPASS  Deck 1 Drop Cut Play exits outgoing loop  [1 dropCutPlay events]\nPASS  Deck 1 Dr...(truncated)"
+            "tail": "PASS  Deck 2 Start pulse\nPASS  Deck 2 Gain\nPASS  Deck 2 High EQ\nPASS  Deck 2 Mid EQ\nPASS  Deck 2 Low EQ\nPASS  Deck 2 Filter\nPASS  Deck 2 Volume\nPASS  Deck 2 Speed/rate\nPASS  Deck 1 Load pulse\nPASS  Main Gain\nPASS  Head Gain\nPASS  Master Balance\nPASS  Head Mix\nPASS  Library Up\nPASS  Library Down\nPASS  libraryFocusTracks\nPASS  libraryFocusSidebar\nPASS  libraryEnter\nPASS  libraryMoveLeft\nPASS  libraryMoveRight\nPASS  Crossfader moved & latched\nPASS  Beatloop reloop_toggle when loop_enabled (press 1 + release 0)  [2 loop presses, 4 reloop calls, 0 activate calls]\nPASS  Deck 1 Drop Cut Play exits outgoing loop  [1 dropCutPlay events]\nPASS  Deck 1 Drop Cut Hotcue 1  [1 dropCutHotcue1 events]\nPASS  ...(truncated)"
           },
-          "duration_ms": 36
+          "duration_ms": 40
         },
         {
           "name": "capture: no stuck NoteOn",
@@ -901,7 +974,7 @@
           "evidence": {
             "bursts": 2,
             "p7c": [
-              "P7c LB+RB+R3 Ultimate Reset D1               5 knobs reset, Gain+Rate kept, syncOff 65, RESET D1 lowered=84 gain=121 rate=121 cc1=0 cc10=0 cc7=1 syncOff=1 event=RESET D1 PASS"
+              "P7c LB+RB+R3 Ultimate Reset D1               5 knobs reset, Gain+Rate kept, syncOff 65, RESET D1 lowered=84 gain=121 rate=120 cc1=0 cc10=0 cc7=1 syncOff=1 event=RESET D1 PASS"
             ]
           },
           "duration_ms": 0
@@ -1018,6 +1091,21 @@
           "duration_ms": 0
         },
         {
+          "name": "capture: relative CC 10 tempo/rate + R3 reset",
+          "status": "pass",
+          "detail": "v3.8 relative CC10 row passed; capture shows repeated <64 ticks and explicit R3 reset 64",
+          "remediation": "On D1_RATE/D2_RATE, emit non-deduplicated relative CC 10 ticks (64 + delta, never 64) and emit CC 10 = 64 on R3 quick reset.",
+          "reproducer": null,
+          "evidence": {
+            "rows": [
+              "P13 v3.8 relative CC10 + R3 reset"
+            ],
+            "dup_lt64": true,
+            "rst64": true
+          },
+          "duration_ms": 0
+        },
+        {
           "name": "xbox-dj-midi verify_e2e.py",
           "status": "pass",
           "detail": "7/7 checks passed",
@@ -1025,9 +1113,9 @@
           "reproducer": null,
           "evidence": {
             "exit": 0,
-            "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 v3.7 X+A Drop Cut -> D1 HC1              ch0 note 67, D2=0, D1=100, xf=64             DROP HC1 D1                                  \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+B Drop Cut -> D1 Play             ch0 note 66, D2=0, D1=100, active=1          DROP->D1                                     \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+A Drop Cut -> D2 HC1   ...(truncated)"
+            "tail": "== Step 1: unit tests (ctest) ==\n  [PASS] ctest mapper unit tests  [100% tests passed out of 1]\n== Step 2: --check-device ==\n  [PASS] --check-device exits 0  [exit 0]\n  [PASS] live gamepad or 1a34:f517 dongle detected\n== Step 3: --self-test + aseqdump capture ==\n  [PASS] ALSA port 'Xbox DJ MIDI' appears\n  [PASS] --self-test exits 0  [exit 0]\n      | P13 v3.7 X+B Drop Cut -> D1 Play             ch0 note 66, D2=0, D1=100, active=1          DROP->D1                                     \u001b[32mPASS\u001b[0m\n      | P13 v3.7 X+A Drop Cut -> D2 HC1              ch1 note 67, D1=0, D2=100, active=2          DROP HC1 D2                                  \u001b[32mPASS\u001b[0m\n      | P13 v3.8 relative CC10 + R3 reset ...(truncated)"
           },
-          "duration_ms": 6014
+          "duration_ms": 5809
         }
       ]
     }
