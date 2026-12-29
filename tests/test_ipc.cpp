@@ -1,3 +1,4 @@
+#include "x15/compat.hpp"
 #include "harness.hpp"
 
 #include "x15/json.hpp"
@@ -32,7 +33,7 @@ std::string tempSocket() {
 }
 
 int udpBind(std::uint16_t& port) {
-    const int fd = ::socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    const int fd = X15_SOCKET(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
     EXPECT(fd >= 0);
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
@@ -103,7 +104,7 @@ TEST(socket_and_udp_roundtrip_in_process) {
     x15::SocketServer server(path);
     x15::UdpTelemetry udp("127.0.0.1", port);
 
-    const int client = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    const int client = X15_SOCKET(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     EXPECT(client >= 0);
     sockaddr_un addr{};
     addr.sun_family = AF_UNIX;
@@ -183,7 +184,7 @@ TEST(daemon_serves_socket_udp_and_ctl) {
     }
     EXPECT(up);
 
-    const int client = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    const int client = X15_SOCKET(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     sockaddr_un addr{};
     addr.sun_family = AF_UNIX;
     std::snprintf(addr.sun_path, sizeof(addr.sun_path), "%s", path.c_str());

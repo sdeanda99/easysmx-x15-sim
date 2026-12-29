@@ -1,5 +1,7 @@
 # EasySMX X15 hardware emulator
 
+Developing on Linux, macOS or Windows: see [AGENTS.md](AGENTS.md).
+
 Headless C++20 model of an EasySMX X15 gamepad. It speaks the shared socket and UDP contract, and it creates a real Linux Xbox 360 pad on `/dev/uinput` when that node is writable.
 
 The PC XInput identity is the ZhiXu clone id the pad uses on Linux: USB vendor `045e`, product `028e`. The 2.4G dongle id is `1a34:f517`. The virtual evdev name is `Microsoft X-Box 360 pad` so SDL and the xpad clients match a wired Xbox 360 controller.

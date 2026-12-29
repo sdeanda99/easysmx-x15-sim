@@ -1,3 +1,4 @@
+#include "x15/compat.hpp"
 #include "x15/udp_telemetry.hpp"
 
 #include <cerrno>
@@ -16,7 +17,7 @@ UdpTelemetry::UdpTelemetry(std::string host, std::uint16_t port)
     if (host_ == "localhost") {
         host_ = "127.0.0.1";
     }
-    fd_ = ::socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    fd_ = X15_SOCKET(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
     if (fd_ < 0) {
         throw std::runtime_error(std::string("udp socket: ") + std::strerror(errno));
     }

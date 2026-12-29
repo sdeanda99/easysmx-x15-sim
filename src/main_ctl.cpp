@@ -1,3 +1,4 @@
+#include "x15/compat.hpp"
 #include "x15/json.hpp"
 #include "x15/protocol.hpp"
 
@@ -249,7 +250,7 @@ int main(int argc, char** argv) {
         return 2;
     }
 
-    const int fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    const int fd = X15_SOCKET(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd < 0) {
         std::cerr << "socket: " << std::strerror(errno) << "\n";
         return 1;

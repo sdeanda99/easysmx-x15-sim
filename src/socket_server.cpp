@@ -2,6 +2,7 @@
 #define _GNU_SOURCE
 #endif
 
+#include "x15/compat.hpp"
 #include "x15/socket_server.hpp"
 
 #include <cerrno>
@@ -52,7 +53,7 @@ void SocketServer::setup() {
     addr.sun_family = AF_UNIX;
     std::snprintf(addr.sun_path, sizeof(addr.sun_path), "%s", path_.c_str());
 
-    const int probe = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    const int probe = X15_SOCKET(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (probe >= 0) {
         const int rc = ::connect(probe, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
         ::close(probe);
@@ -62,7 +63,7 @@ void SocketServer::setup() {
     }
     ::unlink(path_.c_str());
 
-    listen_fd_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
+    listen_fd_ = X15_SOCKET(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
     if (listen_fd_ < 0) {
         throw std::runtime_error(std::string("socket: ") + std::strerror(errno));
     }
@@ -113,12 +114,18 @@ void SocketServer::pollFor(std::chrono::nanoseconds timeout,
         pfds.push_back(pollfd{client.fd, events, 0});
     }
 
+#ifdef __linux__
     timespec ts{};
     const auto ns = timeout.count();
     ts.tv_sec = static_cast<time_t>(ns / 1000000000LL);
     ts.tv_nsec = static_cast<long>(ns % 1000000000LL);
 
     const int rc = ::ppoll(pfds.data(), static_cast<nfds_t>(pfds.size()), &ts, nullptr);
+#else
+    // No ppoll: round up to whole milliseconds.
+    const int ms = static_cast<int>((timeout.count() + 999999) / 1000000);
+    const int rc = ::poll(pfds.data(), static_cast<nfds_t>(pfds.size()), ms);
+#endif
     if (rc <= 0) {
         return;
     }
@@ -183,7 +190,7 @@ void SocketServer::pollFor(std::chrono::nanoseconds timeout,
 
 void SocketServer::acceptOnce() {
     while (clients_.size() < kMaxClients) {
-        const int fd = ::accept4(listen_fd_, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
+        const int fd = X15_ACCEPT4(listen_fd_, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
         if (fd < 0) {
             return;
         }
