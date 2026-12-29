@@ -5,11 +5,14 @@
 #include <utility>
 
 #include <fcntl.h>
+#ifdef __linux__
 #include <linux/uinput.h>
+#endif
 #include <poll.h>
 #include <unistd.h>
 
 namespace x15 {
+#ifdef __linux__
 namespace {
 
 int xioctl(int fd, unsigned long request, int value) {
@@ -46,6 +49,7 @@ bool setupAbs(int fd, int code, int min, int max, int fuzz, int flat, std::strin
 }
 
 }  // namespace
+#endif
 
 EvdevState mapToEvdev(const DeviceReport& report) {
     EvdevState out;
@@ -90,6 +94,7 @@ EvdevState mapToEvdev(const DeviceReport& report) {
     return out;
 }
 
+#ifdef __linux__
 UinputPad::~UinputPad() { close(); }
 
 bool UinputPad::open(std::string* error) {
@@ -346,5 +351,19 @@ void UinputPad::sync(const DeviceReport& report) {
     }
     primed_ = true;
 }
+
+#else  // no /dev/uinput: telemetry and the control socket still work
+UinputPad::~UinputPad() { close(); }
+bool UinputPad::open(std::string* error) {
+    if (error != nullptr) *error = "uinput is Linux only";
+    return false;
+}
+void UinputPad::close() noexcept { fd_ = -1; }
+bool UinputPad::poll(int& left, int& right) {
+    left = right = 0;
+    return false;
+}
+void UinputPad::sync(const DeviceReport&) {}
+#endif
 
 }  // namespace x15
